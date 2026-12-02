@@ -262,6 +262,14 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .rev-btn{text-align:left;white-space:normal;line-height:1.35;border:1.5px solid var(--accent);min-height:40px}
 #ret-pill{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:calc(1rem + env(safe-area-inset-bottom));z-index:66;display:flex;gap:.35rem;align-items:center;background:var(--card);border:2px solid var(--accent);border-radius:99px;padding:.3rem;box-shadow:0 8px 28px rgba(0,0,0,.2)}
 #ret-pill .icon-btn{width:34px;height:34px}
+.ess{margin:1.1rem 0 .3rem;border:1.5px solid #f59e0b;border-radius:1rem;background:linear-gradient(180deg,rgba(245,158,11,.08),transparent 70%);padding:.8rem .95rem}
+.ess-h{font-weight:800;font-size:1.02rem;margin-bottom:.3rem}
+.ess-sub{font-weight:700;margin:.7rem 0 .35rem;color:var(--muted)}
+.ess-dl{margin:0}.ess-def{border-left:3px solid var(--accent);padding:.35rem .7rem;margin:.45rem 0;border-radius:.3rem;background:var(--card)}
+.ess-def dt{font-weight:800}.ess-def dd{margin:.2rem 0 0}
+.ess-pts{display:flex;flex-wrap:wrap;gap:.25rem .8rem;margin-top:.3rem;font-size:.86rem;color:var(--muted)}
+.ess-ul{margin:.2rem 0;padding-left:1.1rem}.ess-ul>li{margin:.45rem 0}.ess-x{font-size:.9rem;color:var(--muted);margin-top:.15rem}
+.ess .flash,.ess-def.flash,.ess-ul>li.flash{box-shadow:0 0 0 3px var(--accent);border-radius:.4rem}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -2655,7 +2663,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-revsec]');
  RET={view:S.lastView,q:b.dataset.revq,y:window.scrollY,ppTab:S.ppTab};
  if(S.lastView===i.m.id){const el=document.getElementById('sec-'+sec);if(el){if(document.body.classList.contains('ef-mode')&&!el.classList.contains('ef-sec')){S.ef=false;applyEF();save();}el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800);}}
  else goSec(i.m.id,sec);
+ setTimeout(()=>{const f=document.getElementById('fact-'+b.dataset.revq);if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),2200);}},S.lastView===i.m.id?700:500);
  setTimeout(showRet,80);});
+
+/* ================= EXAM ESSENTIALS – every tested fact & definition is written into the notes of its part ================= */
+const ESS_WEAK=["a02", "a03", "a05", "a07", "a08", "a09", "a11", "a13", "a14", "a15", "a16", "a17", "a18", "a19", "a22", "a24", "a25", "a27", "a29", "a30", "a31", "b01", "b03", "b04", "b05", "b07", "b08", "b09", "b10", "b11", "b12", "b13", "b14", "b15", "b20", "b24", "b25", "b26", "b32", "b33", "b41", "b46", "b47", "b50", "m06", "m08", "m09", "m10", "m11", "m14", "m15", "m16", "m18", "m21", "m23", "m42", "m45", "m49", "mc1002", "mc1005", "mc101", "mc201", "mc203", "mc205", "mc302", "mc305", "mc403", "mc404", "mc504", "mc505", "mc604", "mc703", "mc705", "mc802", "mc905", "ms1001", "ms101", "ms201", "ms301", "ms401", "ms501", "ms701", "ms901", "mx102", "mx1104", "mx203", "mx905", "q1004", "q1005", "q1101", "q1103", "q210", "q303", "q410", "q411", "q501", "q704", "q710"];
+(function(){const ws=new Set(ESS_WEAK);const by={};const add=(sec,o)=>{if(!sec)return;(by[sec]=by[sec]||[]).push(o);};
+ MALL.forEach(d=>{if(d.kind==='def')add(d.s,{t:'def',d});else if(ws.has(d.id))add(d.s,{t:'sq',d});});
+ QB.forEach(q=>{if(ws.has(q.id))add(qSecOf(q),{t:'mcq',q});});
+ const st=h=>h.replace(/<br\s*\/?>/g,' ');
+ MODULES.forEach(m=>m.secs.forEach(s=>{const L=by[s.id];if(!L)return;const defs=L.filter(x=>x.t==='def'),facts=L.filter(x=>x.t!=='def');
+  let h='<div class="ess"><div class="ess-h">📌 Exam essentials for this part</div>';
+  if(defs.length)h+='<div class="ess-sub">📖 Definitions to learn word-for-word</div><dl class="ess-dl">'+defs.map(({d})=>'<div class="ess-def" id="fact-'+d.id+'"><dt>'+d.term+(d.src?' <span class="pp-badge">📝 '+d.src+'</span>':'')+'</dt><dd>'+d.model+'<div class="ess-pts">'+d.pts.map(p=>'<span>✔️ '+p+'</span>').join('')+'</div></dd></div>').join('')+'</dl>';
+  if(facts.length)h+='<div class="ess-sub">🧠 Facts that are tested</div><ul class="ess-ul">'+facts.map(x=>{if(x.t==='sq')return '<li id="fact-'+x.d.id+'"><b>'+x.d.q+'</b><ol>'+x.d.ms.map(t=>'<li>'+t.replace(/\s*\[\d+(?:\.\d+)? marks?\]/g,'')+'</li>').join('')+'</ol></li>';const q=x.q;const ans=q.o[q.a].replace(/<[^>]+>/g,"");const roman=/^(i|ii|iii|iv|v)\b|all of the above|none of the above/i.test(ans);
+   return '<li id="fact-'+q.id+'">'+st(q.q)+(roman?'':' → <b>'+q.o[q.a]+'</b>')+'<div class="ess-x">💡 '+q.x+'</div></li>';}).join('')+'</ul>';
+  s.h+=h+'</div>';}));})();
 
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
