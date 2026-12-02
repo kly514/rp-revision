@@ -28,7 +28,7 @@
 --good:#34d399;--good-bg:rgba(16,185,129,.18);--mid:#fbbf24;--mid-bg:rgba(245,158,11,.18);--bad:#fb7185;--bad-bg:rgba(244,63,94,.18);--none-bg:#1e293b;--none:#cbd5e1;
 --hl-y:rgba(250,204,21,.38);--hl-g:rgba(52,211,153,.35);--hl-p:rgba(244,114,182,.38);--ef:#fbbf24;--ef-bg:rgba(245,158,11,.12);--dg-fill:#1e1b4b;--dg-stroke:#64748b;--dg-ink:#cbd5e1;--code:#0b1222}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:15.5px;line-height:1.55}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:.97rem;line-height:1.55}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input,select{font:inherit;color:inherit}
 h1,h2,h3,h4{margin:0}a{color:var(--accent)}
@@ -270,6 +270,16 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .ess-pts{display:flex;flex-wrap:wrap;gap:.25rem .8rem;margin-top:.3rem;font-size:.86rem;color:var(--muted)}
 .ess-ul{margin:.2rem 0;padding-left:1.1rem}.ess-ul>li{margin:.45rem 0}.ess-x{font-size:.9rem;color:var(--muted);margin-top:.15rem}
 .ess .flash,.ess-def.flash,.ess-ul>li.flash{box-shadow:0 0 0 3px var(--accent);border-radius:.4rem}
+#main{zoom:var(--fsz,1)}
+#fs-pop{position:fixed;z-index:80;top:calc(64px + env(safe-area-inset-top));right:max(.75rem,env(safe-area-inset-right));display:none;background:var(--card);border:1px solid var(--border);border-radius:1rem;box-shadow:0 12px 32px rgba(15,23,42,.22);padding:.75rem .85rem;width:min(300px,calc(100vw - 1.5rem));font-size:15px}
+#fs-pop.open{display:block}
+#fs-pop .fs-row{display:flex;align-items:center;gap:.5rem}
+#fs-pop button{min-width:44px;min-height:44px;border-radius:.7rem;border:1px solid var(--border);background:var(--page);color:var(--ink);font-weight:800;cursor:pointer}
+#fs-pop input[type=range]{flex:1;accent-color:var(--accent);min-height:44px}
+#fs-pop .fs-val{font-weight:800;min-width:3.2em;text-align:center}
+#fs-pop .fs-pre{display:flex;gap:.35rem;margin-top:.5rem}#fs-pop .fs-pre button{flex:1;font-size:13px;min-width:0}
+#fs-pop .fs-pre button.on{border-color:var(--accent);color:var(--accent)}
+#fs-btn{font-weight:800;font-size:15px;letter-spacing:-.02em}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -294,7 +304,7 @@ button,a,.q-opt,.tab,.chip{touch-action:manipulation}
  .sec-h{flex-wrap:wrap;row-gap:.35rem}
 }
 @media (max-width:640px){
- body{font-size:16px}
+ body{font-size:1rem}
  .page-h{font-size:1.35rem}.h2{font-size:1.08rem}
  #main{padding-top:.85rem}
  .card{padding:.95rem}
@@ -343,11 +353,13 @@ button,a,.q-opt,.tab,.chip{touch-action:manipulation}
     <div class="search-wrap"><span class="search-ic">🔍</span><input id="q-search" type="search" placeholder="Search all 11 lectures + MCQs… (press /)" autocomplete="off"><div id="s-drop"></div></div>
     <button class="hdr-pill" id="pp-btn" title="Show only content tested in past papers">📝 <span class="hide-sm">Past Paper Only</span></button>
     <button class="hdr-pill" id="ef-btn" title="Exam Focus: show only high-yield sections">🎯 <span class="hide-sm">Exam Focus</span></button>
+    <button class="icon-btn" id="fs-btn" title="Text size" aria-label="Text size">Aa</button>
     <button class="icon-btn" id="theme-btn" title="Toggle dark / light">🌓</button>
   </div></header>
   <main id="main"></main>
 </div>
 <div id="hl-bar"></div>
+<div id="fs-pop" role="dialog" aria-label="Text size"><div style="font-weight:800;margin-bottom:.4rem">🔠 Text size</div><div class="fs-row"><button data-fs="-">A−</button><input type="range" id="fs-range" min="80" max="150" step="5" aria-label="Text size"><button data-fs="+">A+</button><span class="fs-val" id="fs-val"></span></div><div class="fs-pre"><button data-fsp="90">Small</button><button data-fsp="100">Default</button><button data-fsp="115">Large</button><button data-fsp="130">XL</button></div></div>
 <div id="toast"></div>
 <script>
 /* ================= CONTENT HELPERS ================= */
@@ -2707,6 +2719,14 @@ function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;
 function isDark(){return S.theme?S.theme==='dark':window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;}
 function applyEF(){document.body.classList.toggle('ef-mode',!!S.ef);$('#ef-btn').classList.toggle('on',!!S.ef);}
 function applySide(){document.body.classList.toggle('side-min',!!S.sideMin);}
+function applyFS(){const v=Math.min(150,Math.max(80,+S.fs||100));document.documentElement.style.setProperty('--fsz',v/100);const r=$('#fs-range');if(r)r.value=v;const t=$('#fs-val');if(t)t.textContent=v+'%';$$('[data-fsp]').forEach(b=>b.classList.toggle('on',+b.dataset.fsp===v));}
+function setFS(v){S.fs=Math.min(150,Math.max(80,Math.round(v/5)*5));applyFS();save();}
+$('#fs-btn').onclick=e=>{e.stopPropagation();$('#fs-pop').classList.toggle('open');applyFS();};
+$('#fs-range').oninput=e=>setFS(+e.target.value);
+$$('[data-fs]').forEach(b=>b.onclick=()=>setFS((+S.fs||100)+(b.dataset.fs==='+'?10:-10)));
+$$('[data-fsp]').forEach(b=>b.onclick=()=>setFS(+b.dataset.fsp));
+document.addEventListener('click',e=>{const p=$('#fs-pop');if(p.classList.contains('open')&&!e.target.closest('#fs-pop,#fs-btn'))p.classList.remove('open');});
+applyFS();
 $('#theme-btn').onclick=()=>{S.theme=isDark()?'light':'dark';applyTheme();save();toast(S.theme==='dark'?'🌙 Dark mode':'☀️ Light mode');};
 $('#ef-btn').onclick=()=>{S.ef=!S.ef;applyEF();save();toast(S.ef?'🎯 Exam Focus ON → only high-yield sections shown':'📖 Full notes shown');};
 $('#side-min-btn').onclick=()=>{S.sideMin=!S.sideMin;applySide();save();};
