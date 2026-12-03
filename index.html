@@ -2100,6 +2100,8 @@ TUT_MCQ.forEach(q=>QB.push(q));
 /* ================= TUTORIAL MARKS – content asked in the tutorial MCQs is flagged as exam-type ================= */
 const TUT_BY_SEC={};TUT_MCQ.forEach(q=>{(TUT_BY_SEC[q.s]=TUT_BY_SEC[q.s]||[]).push(q);});
 MODULES.forEach(m=>m.secs.forEach(s=>{if(TUT_BY_SEC[s.id])s.ef=1;}));
+/* which section's “Test your understanding” each tutorial MCQ appears in (hub facts → the lecture section that teaches them) */
+const TUT_CHK_OVR={tu212:'l3-bert',tu309:'l4-k40'};const TUT_BY_CHK={};TUT_MCQ.forEach(q=>{const k=TUT_CHK_OVR[q.id]||q.s;(TUT_BY_CHK[k]=TUT_BY_CHK[k]||[]).push(q);});
 const TM_OVR={tu103:'Penetrating power',tu207:'α, fission fragments',tu208:'Equivalent dose H_T',tu209:'Equivalent dose H_T',tu213:'Chest X-ray0.08',tu214:'Chest X-ray0.08',tu215:'Paper / epidermis',tu219:'20 mSvHighest',tu303:'K-40 is in skeletal muscle',tu305:'Parent chainU-238',tu306:'Half-life3.82',tu310:'Contains Po-210',tu510:'Digital preferred for dose',tu518:'Needs 1.5–2 mA',tu602:'Little or no protection',tu111:'A tissue reaction caused by killing'};/* qid → text snippet of the exact element to mark (manual fixes) */
 const TM_STOP=new Set('the and for are was with that this which what from into than its not but can has have had all any may per each other only also more most less very will would should their there these those when where while about above below after before between does using used use one two out who how why'.split(' '));
 function tmTok(t){return (t.replace(/<[^>]+>/g,' ').toLowerCase().replace(/µ|μ/g,'u').match(/\d+(?:[.,]\d+)?|[a-z][a-z0-9\-]{2,}/g)||[]).filter(w=>!TM_STOP.has(w));}
@@ -2397,7 +2399,7 @@ mc1101:'l11-calc',mc1102:'l11-calc',mc1103:'l11-calc',mc1104:'l11-n',mc1105:'l11
 Object.entries(MXTRA).forEach(([l,arr])=>arr.forEach(q=>{q.l=l;q.set='mc';QB.push(q);MASTERY[l].mcq.push(q);}));
 Object.values(MASTERY).forEach(M=>M.mcq.concat(M.defs,M.sq).forEach(x=>{if(!x.s)x.s=MSEC[x.id];}));
 /* items for one section, in display order */
-function secItems(l,sid){const M=MASTERY[l];if(!M)return null;const f=x=>x.s===sid;const r={mcq:M.mcq.filter(f),defs:M.defs.filter(f),sq:M.sq.filter(f)};return r.mcq.length+r.defs.length+r.sq.length?r:null;}
+function secItems(l,sid){const M=MASTERY[l];const tut=(typeof TUT_BY_CHK!=='undefined'&&TUT_BY_CHK[sid])||[];if(!M&&!tut.length)return null;const f=x=>x.s===sid;const r={mcq:M?M.mcq.filter(f):[],tut,defs:M?M.defs.filter(f):[],sq:M?M.sq.filter(f):[]};return r.mcq.length+r.tut.length+r.defs.length+r.sq.length?r:null;}
 /* ================= INTERACTIVE WIDGETS ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fmt=(v,d=2)=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a!==0&&(a<1e-2||a>=1e5))return v.toExponential(d).replace('e','×10^').replace(/\^\+?(-?\d+)/,(m,e)=>'<sup>'+e+'</sup>');if(a!==0&&a<1)return String(+v.toPrecision(Math.max(2,d+1)));return (+v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d});};
@@ -2689,13 +2691,14 @@ function mMCQ(q,i){const r=S.q[q.id];
  return '<div class="mq" id="mst-'+q.id+'"><div class="row" style="justify-content:space-between;gap:.4rem"><b class="sm-t muted">Q'+(i+1)+' · '+q.tp+'</b>'+(r&&r.n?'<span class="chip '+(r.last?'lv-good':'lv-bad')+'">last try '+(r.last?'✓':'✗')+' · '+r.c+'/'+r.n+'</span>':'')+'</div><div class="mq-q">'+q.q+'</div>'+
  q.o.map((o,oi)=>'<button class="q-opt" data-mq="'+q.id+'" data-oi="'+oi+'"><span class="ql">'+'ABCDE'[oi]+'</span><span style="flex:1">'+o+'<div class="q-why" hidden>'+(q.w[oi]||'')+'</div></span></button>').join('')+
  '<div class="callout tip mq-x" hidden>💡 '+q.x+' <button class="btn-soft sm" data-mqreset="'+q.id+'" style="margin-left:.4rem">↺ Try again</button></div><div class="rev-row mq-rev" hidden>'+revBtn(q.id,qSecOf(q))+'</div></div>';}
-function itemStats(I){const mc=I.mcq;const seen=mc.filter(q=>S.q[q.id]&&S.q[q.id].n).length;const right=mc.filter(q=>S.q[q.id]&&S.q[q.id].last===1).length;const sa=I.defs.concat(I.sq);const g=sa.filter(d=>S.pp[d.id]);const pts=g.reduce((a,d)=>a+GRADE_VAL[S.pp[d.id]],0);return {n:mc.length,seen,right,saN:sa.length,saG:g.length,saPct:g.length?Math.round(pts/g.length*100):null};}
+function itemStats(I){const mc=I.mcq.concat(I.tut||[]);const seen=mc.filter(q=>S.q[q.id]&&S.q[q.id].n).length;const right=mc.filter(q=>S.q[q.id]&&S.q[q.id].last===1).length;const sa=I.defs.concat(I.sq);const g=sa.filter(d=>S.pp[d.id]);const pts=g.reduce((a,d)=>a+GRADE_VAL[S.pp[d.id]],0);return {n:mc.length,seen,right,saN:sa.length,saG:g.length,saPct:g.length?Math.round(pts/g.length*100):null};}
 function mStats(l){const M=MASTERY[l];return M?itemStats(M):null;}
 function chipTxt(st){const parts=[];if(st.n)parts.push(st.seen?st.right+'/'+st.n+' MCQ ✓':st.n+' MCQ');if(st.saN)parts.push(st.saG+'/'+st.saN+' graded');return parts.join(' · ');}
 function chipCls(st){if(!st.seen&&!st.saG)return 'chip';const a=st.n&&st.seen?st.right/st.n:1,b=st.saG?(st.saPct/100):1;return 'chip '+(Math.min(a,b)>=0.7?'lv-good':'lv-bad');}
-function secCheck(m,s){const I=secItems(m.id,s.id);if(!I)return '';const st=itemStats(I);const cnt=[I.mcq.length?I.mcq.length+' MCQ'+(I.mcq.length>1?'s':''):'',I.defs.length?I.defs.length+' definition'+(I.defs.length>1?'s':''):'',I.sq.length?I.sq.length+' short question'+(I.sq.length>1?'s':''):''].filter(Boolean).join(' · ');
+function secCheck(m,s){const I=secItems(m.id,s.id);if(!I)return '';const st=itemStats(I);const tn=(I.tut||[]).length;const cnt=[I.mcq.length?I.mcq.length+' MCQ'+(I.mcq.length>1?'s':''):'',tn?'📘 '+tn+' tutorial':'',I.defs.length?I.defs.length+' definition'+(I.defs.length>1?'s':''):'',I.sq.length?I.sq.length+' short question'+(I.sq.length>1?'s':''):''].filter(Boolean).join(' · ');
  return '<details class="mastery msec" id="mastery-'+s.id+'" data-ml="'+m.id+'"'+(S.mOpen&&S.mOpen[s.id]?' open':'')+'><summary><span class="m-ic">🧠</span><span style="flex:1;min-width:0"><b class="m-t">Test your understanding</b><span class="m-s">'+cnt+'</span></span><span class="'+chipCls(st)+'" data-mprog>'+chipTxt(st)+'</span></summary><div class="m-body">'+
  (I.mcq.length?'<h3 class="m-h">⚡ Quick-check MCQ'+(I.mcq.length>1?'s':'')+'</h3>'+I.mcq.map(mMCQ).join(''):'')+
+ (tn?'<h3 class="m-h">📘 Tutorial question'+(tn>1?'s':'')+' on this section</h3>'+I.tut.map(mMCQ).join(''):'')+
  (I.defs.length?'<h3 class="m-h">📖 Define <span class="sm-t muted">(Part II Q1 style · 1 mark each)</span></h3>'+I.defs.map(d=>mItem(d)).join(''):'')+
  (I.sq.length?'<h3 class="m-h">✍️ Structured / application question</h3>'+I.sq.map(d=>mItem(d)).join(''):'')+'</div></details>';}
 function masteryPanel(m){const M=MASTERY[m.id];if(!M)return '';const st=mStats(m.id);const secs=m.secs.filter(s=>secItems(m.id,s.id));
