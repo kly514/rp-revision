@@ -311,6 +311,7 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .lss-bars span{font-weight:600;font-size:.9em}.lss-bars i{display:block;height:.8rem;border-radius:99px;background:var(--page);overflow:hidden}.lss-bars i b{display:block;height:100%;background:var(--accent);border-radius:99px}.lss-bars i b.lk{background:var(--bad)}
 .lss-g{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}.lss-g svg.dgm{flex:1 1 210px;max-width:290px}
 .lss-bars em{grid-column:2;font-style:normal;font-size:.8em;color:var(--muted)}
+.rev-row{display:flex;flex-wrap:wrap;gap:.45rem}.mk-btn.on{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -1170,7 +1171,7 @@ w:['Correct: 848 excess of 7,851 cases (10.7%).','This describes LEUKAEMIA (94 e
 {id:'q210',l:'l2',tp:'Risk factors',q:'Using ICRP risk coefficients, the fatal cancer risk to the general population from 1 Sv is…',o:['0.5%','1%','5%','20%'],a:2,
 w:['Too low.','Approximately the hereditary coefficient.','Correct (workers 4%).','Too high.'],x:'Stomach (1.10) has the highest single-organ coefficient ×10⁻²/Sv.'},
 {id:'q211',l:'l2',tp:'Epidemiology',q:'Which population is the classic source of data on radiation-induced LIVER cancer?',o:['Radium dial painters','Thorotrast angiography patients','Uranium miners','Marshall Islanders'],a:1,
-w:['Osteosarcoma.','Correct: thorium dioxide contrast (1928–1950s, Germany).','Lung cancer.','Thyroid (fallout).'],x:'Leukaemia latency average 10 yr (min 2–4).'},
+w:['Osteosarcoma.','Correct: thorium dioxide contrast (1928–1950s, Germany).','Lung cancer.','Thyroid (fallout).'],x:'Liver cancer data come from Thorotrast patients (thorium dioxide contrast, 1928–1950s, Germany); bone (osteosarcoma) from radium dial painters; lung from uranium miners.'},
 
 /* ---- Lec 3 ---- */
 {id:'q301',l:'l3',tp:'Units',q:'1 roentgen equals…',o:['2.58×10⁻⁴ C/kg','3876 C/kg','0.869 Gy','100 rad'],a:0,
@@ -3188,7 +3189,7 @@ function mkItem(id){const q=qById(id);if(q)return {kind:'mcq',q,l:q.l,sec:qSecOf
  const p=ppAll().find(x=>x.id===id);if(p)return {kind:'pp',d:p,l:p.l,sec:p.sec,tp:p.tp};return null;}
 function mkWhen(t){if(!t)return 'before the Mistake Book existed';const d=new Date(t);return d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 function mkCard(r){const {id,e,it}=r;const lec=modById(it.l);const lc=lec?'<span class="chip">'+lec.icon+' L'+lec.num+'</span>':'';
- const head='<div class="mk-h">'+lc+'<span class="chip">'+esc(it.tp||'')+'</span><span class="chip lv-bad">❌ ×'+e.n+'</span>'+(e.ok?'<span class="chip lv-good">✅ Fixed</span>':'')+'<span style="flex:1"></span><button class="icon-btn sm" data-mkdel="'+id+'" title="Remove from Mistake Book" aria-label="Remove">🗑️</button></div>';
+ const head='<div class="mk-h">'+lc+'<span class="chip">'+esc(it.tp||'')+'</span>'+(e.n?'<span class="chip lv-bad">❌ ×'+e.n+'</span>':'<span class="chip">📌 Added by you</span>')+(e.ok?'<span class="chip lv-good">✅ Fixed</span>':'')+'<span style="flex:1"></span><button class="icon-btn sm" data-mkdel="'+id+'" title="Remove from Mistake Book" aria-label="Remove">🗑️</button></div>';
  const when='<div class="sm-t muted">Last wrong: '+mkWhen(e.last)+(e.ok&&e.fx?' · fixed '+mkWhen(e.fx):'')+'</div>';
  let body='',ans='';
  if(it.kind==='mcq'){const q=it.q;body='<div class="mk-q">'+q.q+'</div>';
@@ -3227,6 +3228,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-mkf],[data
  if(t.dataset.mkdel){delete S.mk[t.dataset.mkdel];save();mkRefresh();toast('🗑️ Removed from the Mistake Book');return;}
  if(t.hasAttribute('data-mkclear')){if(Date.now()-mkClearArm>4000){mkClearArm=Date.now();toast('Press 🧹 Clear fixed again to remove all fixed items');return;}mkClearArm=0;Object.keys(S.mk).forEach(id=>{if(S.mk[id].ok)delete S.mk[id];});save();mkRefresh();toast('🧹 Fixed items cleared');return;}
  const g=t.closest('[data-mkg]');if(g){const id=g.dataset.mkg,v=t.dataset.g;S.pp[id]=v;const en=S.mk[id];if(en){if(v==='got'){en.ok=1;en.fx=Date.now();en.g='got';}else{en.g=v;en.ok=0;en.last=Date.now();en.n++;}}save();mkRefresh();toast(v==='got'?'✅ Marked fixed':'📕 Kept in your Mistake Book');}});
+
+/* manual add / remove button under every revealed MCQ */
+function mkBtn(q){try{mkInit();}catch(_){return '';}const e=S.mk[q.id],inn=e&&!e.ok;
+ return '<button class="btn-soft sm mk-btn'+(inn?' on':'')+'" data-mkadd="'+q.id+'">'+(inn?'📕 Saved in Mistake Book ✓ · tap to remove':'📕 Add to Mistake Book')+'</button>';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mkadd]');if(!b)return;e.stopPropagation();const id=b.dataset.mkadd,q=qById(id);if(!q)return;mkInit();const en=S.mk[id];
+ if(en&&!en.ok){delete S.mk[id];toast('🗑️ Removed from the Mistake Book');}
+ else{const r=S.q[id];S.mk[id]={k:'mcq',n:en?en.n:(r&&r.last===0?r.n-r.c:0),t:(en&&en.t)||Date.now(),last:Date.now(),oi:en?en.oi:null,ok:0,man:1};toast('📕 Added to your Mistake Book');}
+ save();b.outerHTML=mkBtn(q);try{renderNav();}catch(_){}},true);
 
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
@@ -3432,7 +3441,7 @@ if(exam)h+='<div class="qnav">'+Q.list.map((id,i)=>'<button data-jump="'+i+'" cl
 h+='<div class="card"><div class="row" style="justify-content:space-between"><span class="chip">Q'+(Q.idx+1)+' / '+Q.list.length+'</span><span class="chip">'+LEC_NAMES[q.l]+' · '+q.tp+'</span></div><p style="font-size:1.06rem;font-weight:700;margin:.8rem 0">'+q.q+'</p>'+
 perm.map((oi,k)=>{let cls='';if(reveal){if(oi===q.a)cls='right';else if(oi===a)cls='wrong';}else if(answered&&oi===a)cls='sel';
 return '<button class="q-opt '+cls+'" data-o="'+oi+'"'+(reveal?' disabled':'')+'><span class="ql">'+LET[k]+'</span><span style="flex:1">'+q.o[oi]+(reveal&&(oi===q.a||oi===a||true)?'<div class="q-why">'+(oi===q.a?'✅ ':'❌ ')+q.w[oi]+'</div>':'')+'</span></button>';}).join('');
-if(reveal)h+='<div class="q-exp">'+(a===q.a?'🎉 <b>Correct!</b>':'💡 <b>Not quite</b> → answer is <b>'+LET[perm.indexOf(q.a)]+'</b>.')+' <b>Take-home:</b> '+q.x+'</div>'+(a!==q.a?'<div class="rev-row">'+revBtn(q.id,qSecOf(q))+'</div>':'');
+if(reveal)h+='<div class="q-exp">'+(a===q.a?'🎉 <b>Correct!</b>':'💡 <b>Not quite</b> → answer is <b>'+LET[perm.indexOf(q.a)]+'</b>.')+' <b>Take-home:</b> '+q.x+'</div>'+'<div class="rev-row">'+(a!==q.a?revBtn(q.id,qSecOf(q)):'')+mkBtn(q)+'</div>';
 h+='<div class="row" style="justify-content:space-between;margin-top:1rem"><button class="btn-soft" data-q="prev"'+(Q.idx===0?' disabled':'')+'>← Prev</button>'+(exam?'<button class="btn-soft" data-q="flag">'+(Q.flag&&Q.flag[q.id]?'⚑ Unflag':'⚐ Flag')+'</button>':'')+
 (Q.idx<Q.list.length-1?'<button class="btn-primary" data-q="next">'+(exam||reveal?'Next →':'Skip →')+'</button>':'<button class="btn-primary" data-q="finish">'+(exam?'Submit exam ✔':'Finish ✔')+'</button>')+'</div></div>';
 main.innerHTML=h;
@@ -3453,7 +3462,7 @@ Q.list.forEach(id=>{const q=qById(id);if(Q.mode!=='exam'&&Q.ans[id]==null)return
 let h='<div class="page-h">'+(p>=80?'🏆':p>=70?'👍':'📈')+' Result: '+Q.correct+' / '+n+' ('+p+'%)</div><p class="muted">'+esc(Q.scope)+' · '+(p>=70?'Above the 70% mastery line.':'Below the 70% mastery line → review the explanations below, then drill.')+'</p>';
 h+='<div class="grid2"><div class="card stat-card">'+ring(p,lvCol(p))+'<div><b>'+(Q.mode==='exam'?'Exam':'Practice')+' score</b><div class="sm-t muted">Time: '+Math.round((Date.now()-Q.t0)/60000)+' min</div><div class="row" style="margin-top:.5rem"><button class="btn-primary sm" data-r="again">↻ New quiz</button><button class="btn-soft sm" data-r="wrong">Retry wrong ones</button><button class="btn-soft sm" data-r="weak">📊 Analyzer</button><button class="btn-soft sm" data-r="mist">📕 Mistake Book</button></div></div></div><div class="card"><b>By lecture</b>'+Object.entries(byL).map(([l,v])=>bar(LEC_NAMES[l],Math.round(v.c/v.n*100),' <span class="muted sm-t">'+v.c+'/'+v.n+'</span>')).join('')+'</div></div>';
 h+='<h2 class="h2" style="margin:1rem 0 .5rem">🔍 Review</h2>'+Q.list.map((id,i)=>{const q=qById(id),a=Q.ans[id];if(Q.mode!=='exam'&&a==null)return '';const ok=a===q.a;
-return '<details class="acc"'+(ok?'':' open')+'><summary>'+(ok?'✅':'❌')+' Q'+(i+1)+'. '+q.q+'</summary><div>'+q.o.map((o,oi)=>'<div class="q-opt '+(oi===q.a?'right':oi===a?'wrong':'')+'" style="cursor:default"><span class="ql">'+(oi===q.a?'✓':oi===a?'✗':'·')+'</span><span style="flex:1">'+o+'<div class="q-why">'+q.w[oi]+'</div></span></div>').join('')+(a==null?'<p class="bad">Not answered.</p>':'')+'<div class="q-exp"><b>Take-home:</b> '+q.x+'</div>'+(ok?'':'<div class="rev-row">'+revBtn(q.id,qSecOf(q))+'</div>')+'</div></details>';}).join('');
+return '<details class="acc"'+(ok?'':' open')+'><summary>'+(ok?'✅':'❌')+' Q'+(i+1)+'. '+q.q+'</summary><div>'+q.o.map((o,oi)=>'<div class="q-opt '+(oi===q.a?'right':oi===a?'wrong':'')+'" style="cursor:default"><span class="ql">'+(oi===q.a?'✓':oi===a?'✗':'·')+'</span><span style="flex:1">'+o+'<div class="q-why">'+q.w[oi]+'</div></span></div>').join('')+(a==null?'<p class="bad">Not answered.</p>':'')+'<div class="q-exp"><b>Take-home:</b> '+q.x+'</div>'+'<div class="rev-row">'+(ok?'':revBtn(q.id,qSecOf(q)))+mkBtn(q)+'</div></div></details>';}).join('');
 return h;}
 function bindReview(main){$$('[data-r]',main).forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(r==='again')viewQuiz(main,{setup:1});else if(r==='weak')go('weak');else if(r==='mist')go('mist');else{const ids=Q.list.filter(id=>Q.ans[id]!==qById(id).a);if(!ids.length){toast('🎉 Nothing wrong to retry');return;}startQuiz({mode:'practice',ids,scope:'Retry wrong answers',keepOrder:false});drawQuiz(main);}});}
 document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='select'||tag==='textarea')return;
