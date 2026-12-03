@@ -301,6 +301,11 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .mk-q{font-weight:600;margin:.2rem 0 .35rem;line-height:1.5}
 .mk-ans{margin-top:.5rem}.mk-ans>summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:40px;display:flex;align-items:center}
 .mk-ans .q-opt{margin:.35rem 0}
+.rs-explain{margin:1rem 0;padding:1rem 1.1rem;border-radius:1rem;background:var(--card);border:1.5px solid var(--accent)}
+.rs-explain h4{margin:0 0 .4rem}.rs-explain ul{margin:.3rem 0 .2rem;padding-left:1.15rem}.rs-explain li{margin:.25rem 0}
+.rs-row{margin-top:.75rem;padding-top:.6rem;border-top:1px dashed var(--border)}
+.rs-cyc{margin:.4rem 0;padding:.45rem .7rem;border-radius:.7rem;background:var(--page);font-size:.92em}
+.rs-hook{margin-top:.8rem;padding:.7rem .85rem;border-radius:.8rem;background:var(--ef-bg,rgba(245,158,11,.12));line-height:1.7}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -577,6 +582,29 @@ acc('Multistage oncogenesis & timing of events','<p>Damage to DNA of a normal ta
 co('exam','<b>RS</b> = probability of a cell, tissue or organ suffering an effect per unit dose. <b>Bergonié & Tribondeau (1906):</b> RS is greater if the cell is '+ef('highly mitotic')+' and '+ef('undifferentiated')+'.')+
 tb(['High RS','Medium RS','Low RS'],[['Bone marrow, spleen, thymus, lymph nodes, gonads, eye lens, <b>lymphocytes</b> (exception to the RS laws – non-dividing yet very sensitive)','Skin, mesoderm organs (liver, heart, lungs…)','Muscle, bones, nervous system']])+
 tb(['Factor','↑ RS','↓ RS'],[['Physical','↑ LET; ↑ dose rate','low LET; low dose rate'],['Chemical',ef('Oxygen')+', cytotoxic drugs','Sulfur compounds (cysteine, cysteamine)'],['Biological – cell cycle',ef('G2 and M phase'),ef('S phase')],['Repair','—','Sub-lethal damage repaired, e.g. fractionated dose']])+
+'<div class="rs-explain"><h4>🧩 How to read this table</h4>'+
+'<p><b>RS (radiosensitivity)</b> = how much damage a cell gets <b>from the same dose</b>. So each row is a “dial”:</p>'+
+'<ul><li>⬆️ <b>↑ RS column</b> → conditions where the same dose does <b>more</b> damage</li><li>⬇️ <b>↓ RS column</b> → conditions where the same dose does <b>less</b> damage</li></ul>'+
+'<div class="rs-row"><b>1️⃣ Physical – how the energy arrives</b><ul>'+
+'<li><b>LET</b> (Linear Energy Transfer) = how densely the radiation drops energy along its path.</li>'+
+'<li><b>High LET</b> (α particles, neutrons) → ionisations packed close together → many <b>direct hits on DNA</b>, often <b>double-strand breaks</b> that are hard to repair → <b>↑ RS</b>.</li>'+
+'<li><b>Low LET</b> (X-rays, γ-rays) → ionisations spread out → damage is scattered and mostly repairable → <b>↓ RS</b>.</li>'+
+'<li><b>Dose rate</b> = how fast the dose is given. <b>High</b> dose rate → all damage arrives at once, no time to repair → <b>↑ RS</b>. <b>Low</b> dose rate → repair keeps up while dose is delivered → <b>↓ RS</b>.</li></ul></div>'+
+'<div class="rs-row"><b>2️⃣ Chemical – what is in the cell</b><ul>'+
+'<li><b>Oxygen = radiosensitiser.</b> Most X-ray damage is <b>indirect</b>: radiation splits water → free radicals → radicals attack DNA. Oxygen reacts with that damaged DNA and <b>“fixes” (locks in)</b> the damage so it cannot be repaired. Well-oxygenated cells are about <b>2–3× more sensitive</b> than oxygen-poor (hypoxic) cells – that is why hypoxic tumour centres resist radiotherapy.</li>'+
+'<li><b>Cytotoxic drugs</b> (chemotherapy) also damage DNA / dividing cells → add to radiation damage → <b>↑ RS</b>.</li>'+
+'<li><b>Sulfur compounds = radioprotectors.</b> Cysteine and cysteamine carry –SH (sulfhydryl) groups that <b>mop up free radicals</b> before they reach DNA and help chemically restore damaged molecules → <b>↓ RS</b>.</li></ul></div>'+
+'<div class="rs-row"><b>3️⃣ Biological – where the cell is in its life cycle</b>'+
+'<p class="rs-cyc">G1 (growing) → <b>S</b> (copying DNA) → <b>G2</b> (preparing to divide) → <b>M</b> (mitosis = dividing) → back to G1</p><ul>'+
+'<li><b>G2 and M = most sensitive.</b> DNA is packed into chromosomes and the cell is about to split, so there is <b>no time to repair</b> – a single break becomes a broken chromosome passed to the daughter cells → <b>↑ RS</b>.</li>'+
+'<li><b>S phase (especially late S) = most resistant.</b> The cell is copying its DNA, so repair enzymes are active and a <b>spare copy</b> of the DNA is available as a template to fix breaks → <b>↓ RS</b>.</li>'+
+'<li>🔗 This explains the <b>Bergonié–Tribondeau law</b> above: cells that divide a lot (bone marrow, gonads) pass through M often → high RS.</li></ul></div>'+
+'<div class="rs-row"><b>4️⃣ Repair – giving cells time</b><ul>'+
+'<li><b>Sub-lethal damage</b> = damage that is not enough to kill the cell by itself; it only kills if more damage is added before it is fixed.</li>'+
+'<li>If the dose is <b>fractionated</b> (split into smaller doses with gaps of hours), cells repair the sub-lethal damage in each gap → the <b>same total dose causes less effect</b> → <b>↓ RS</b>. That is why radiotherapy is given in many small fractions, and why a fractionated exposure needs a higher total dose to cause e.g. permanent hair loss.</li>'+
+'<li>The ↑ RS box is “—” because repair can only <b>reduce</b> damage, never add to it.</li></ul></div>'+
+'<div class="rs-hook">🧠 <b>Memory hook</b><br>⬆️ More damage = <b>Dense</b> (high LET) · <b>Fast</b> (high dose rate) · <b>Oxygen</b> / drugs · <b>Dividing</b> (G2/M)<br>⬇️ Less damage = the <b>5 S’s</b>: <b>Sparse</b> (low LET) · <b>Slow</b> (low dose rate) · <b>Sulfur</b> · <b>S phase</b> · <b>Split</b> dose (fractionation)</div>'+
+'<p class="sm-t muted">✍️ Exam phrasing: “Oxygen increases RS because it fixes free-radical DNA damage; sulfhydryl compounds decrease RS by scavenging free radicals; cells are most sensitive in G2/M and most resistant in late S; fractionation reduces effect by allowing sub-lethal damage repair.”</p></div>'+
 '<p><b>LET</b> = energy transferred per unit distance; high-LET (α, neutrons) deposits dense energy → more direct DNA hits → more biological damage. (Full LET–RBE deep dive in '+L('l4','l4-let','Lec 4')+'.)</p>'},
 {id:'l2-organ',t:'🩺 Systemic, skin & eye effects',ef:1,h:
 '<p>Consider: <b>which organ? how much dose? acute or prolonged?</b> Effects: <b>immediate</b> (&lt; 6 months, usually reversible – inflammation, bleeding) vs <b>delayed</b> (&gt; 6 months, irreversible – atrophy, sclerosis, fibrosis).</p>'+
