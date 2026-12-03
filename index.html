@@ -295,6 +295,12 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 #ab-list .ab-row{display:flex;gap:.7rem;padding:.45rem 0;border-top:1px solid var(--border)}
 #ab-list .ab-row b{min-width:5.2em;color:var(--accent)}
 #fs-pop .ab-open{width:100%;margin-top:.6rem;font-size:14px}
+.mk-nums{display:flex;gap:1.2rem}.mk-nums>div{display:flex;flex-direction:column}.mk-nums b{font-size:1.9rem;line-height:1.1}.mk-nums b.bad{color:#ef4444}.mk-nums b.good{color:#10b981}.mk-nums span{font-weight:800}.mk-nums small{color:var(--muted,#64748b);font-size:.75rem}
+.mk-card{margin:.7rem 0}.mk-card.mk-fixed{opacity:.8}
+.mk-h{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.45rem}
+.mk-q{font-weight:600;margin:.2rem 0 .35rem;line-height:1.5}
+.mk-ans{margin-top:.5rem}.mk-ans>summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:40px;display:flex;align-items:center}
+.mk-ans .q-opt{margin:.35rem 0}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -2619,7 +2625,7 @@ function masteryWeakCard(){const w=mWeakItems();
 function refreshMProg(main){$$('[data-ml]',main).forEach(dt=>{const id=dt.id.replace('mastery-',''),l=dt.dataset.ml;const I=id===l?MASTERY[l]:secItems(l,id);const c=$('[data-mprog]',dt);if(c&&I){const st=itemStats(I);c.textContent=chipTxt(st);c.className=chipCls(st);}});}
 function bindMastery(main,opt){
  $$('details.mastery',main).forEach(dt=>dt.addEventListener('toggle',()=>{S.mOpen=S.mOpen||{};S.mOpen[dt.id.replace('mastery-','')]=dt.open;save();}));
- $$('[data-mq]',main).forEach(b=>b.onclick=()=>{const q=qById(b.dataset.mq);const box=$('#mst-'+q.id,main);if(box.dataset.done)return;box.dataset.done=1;const oi=+b.dataset.oi;const ok=oi===q.a;record(q,ok);save();
+ $$('[data-mq]',main).forEach(b=>b.onclick=()=>{const q=qById(b.dataset.mq);const box=$('#mst-'+q.id,main);if(box.dataset.done)return;box.dataset.done=1;const oi=+b.dataset.oi;const ok=oi===q.a;record(q,ok,oi);save();
   $$('.q-opt',box).forEach((x,i)=>{x.disabled=true;if(i===q.a)x.classList.add('right');else if(i===oi)x.classList.add('wrong');$('.q-why',x).hidden=!(i===q.a||i===oi);});$('.mq-x',box).hidden=false;{const rv=$('.mq-rev',box);if(rv)rv.hidden=ok;}refreshMProg(main);updateFoot();toast(ok?'✅ Correct':'❌ Logged → '+q.tp+' fed to Weakness Analyzer');});
  $$('[data-mqreset]',main).forEach(b=>b.onclick=()=>{const box=$('#mst-'+b.dataset.mqreset,main);delete box.dataset.done;$$('.q-opt',box).forEach(x=>{x.disabled=false;x.classList.remove('right','wrong');$('.q-why',x).hidden=true;});$('.mq-x',box).hidden=true;{const rv=$('.mq-rev',box);if(rv)rv.hidden=true;}});
  $$('[data-mquiz]',main).forEach(b=>b.onclick=()=>{const ids=MASTERY[b.dataset.mquiz].mcq.map(q=>q.id);go('quiz',{start:{mode:'practice',ids,scope:'🧠 Mastery Check · '+LEC_NAMES[b.dataset.mquiz]}});});
@@ -2841,6 +2847,64 @@ let abSelT=null;document.addEventListener('selectionchange',()=>{clearTimeout(ab
 window.addEventListener('scroll',()=>{if(!abFired||Date.now()-abFired>400)abHide();},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){abHide();const m=document.getElementById('ab-list');if(m)m.classList.remove('open');}});
 
+/* ================= MISTAKE BOOK – every wrong MCQ + every self-graded miss, in one place ================= */
+let mkQuiet=false;
+function mkInit(){if(S.mk)return;S.mk={};
+ Object.keys(S.q||{}).forEach(id=>{const r=S.q[id];if(r&&r.n>r.c)S.mk[id]={k:'mcq',n:r.n-r.c,t:0,last:0,oi:null,ok:r.last===1?1:0};});
+ Object.keys(S.pp||{}).forEach(id=>{const g=S.pp[id];if(g==='missed'||g==='partial')S.mk[id]={k:'sa',n:1,t:0,last:0,g,ok:0};});}
+function mkLog(q,ok,oi){mkInit();const e=S.mk[q.id];
+ if(!ok){S.mk[q.id]={k:'mcq',n:(e?e.n:0)+1,t:(e&&e.t)||Date.now(),last:Date.now(),oi:oi==null?null:oi,ok:0};if(!mkQuiet)toast('📕 Saved to your Mistake Book');}
+ else if(e&&!e.ok){e.ok=1;e.fx=Date.now();if(!mkQuiet)toast('✅ Fixed a past mistake – moved to “Fixed” in the Mistake Book');}}
+function mkGrade(id,g){mkInit();const e=S.mk[id];
+ if(g==='missed'||g==='partial'){S.mk[id]={k:'sa',n:(e?e.n:0)+1,t:(e&&e.t)||Date.now(),last:Date.now(),g,ok:0};toast('📕 Saved to your Mistake Book');}
+ else if(g==='got'&&e&&!e.ok){e.ok=1;e.fx=Date.now();e.g='got';}}
+/* self-grade buttons in lecture checks, past papers and the definitions exam */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-grade] button,[data-mgrade] button,[data-dxg] button');if(!b)return;const g=b.closest('[data-grade],[data-mgrade],[data-dxg]');const id=g.dataset.grade||g.dataset.mgrade||g.dataset.dxg;
+ setTimeout(()=>{if(S.pp[id])mkGrade(id,S.pp[id]);save();if(S.lastView==='mist')mkRefresh();},0);});
+function mkItem(id){const q=qById(id);if(q)return {kind:'mcq',q,l:q.l,sec:qSecOf(q),tp:q.tp};const d=MALL.find(x=>x.id===id);if(d)return {kind:d.kind,d,l:d.l,sec:d.s,tp:d.tp};
+ const p=ppAll().find(x=>x.id===id);if(p)return {kind:'pp',d:p,l:p.l,sec:p.sec,tp:p.tp};return null;}
+function mkWhen(t){if(!t)return 'before the Mistake Book existed';const d=new Date(t);return d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function mkCard(r){const {id,e,it}=r;const lec=modById(it.l);const lc=lec?'<span class="chip">'+lec.icon+' L'+lec.num+'</span>':'';
+ const head='<div class="mk-h">'+lc+'<span class="chip">'+esc(it.tp||'')+'</span><span class="chip lv-bad">❌ ×'+e.n+'</span>'+(e.ok?'<span class="chip lv-good">✅ Fixed</span>':'')+'<span style="flex:1"></span><button class="icon-btn sm" data-mkdel="'+id+'" title="Remove from Mistake Book" aria-label="Remove">🗑️</button></div>';
+ const when='<div class="sm-t muted">Last wrong: '+mkWhen(e.last)+(e.ok&&e.fx?' · fixed '+mkWhen(e.fx):'')+'</div>';
+ let body='',ans='';
+ if(it.kind==='mcq'){const q=it.q;body='<div class="mk-q">'+q.q+'</div>';
+  ans=(e.oi!=null&&e.oi!==q.a?'<div class="q-opt wrong" style="cursor:default"><span class="ql">✗</span><span style="flex:1"><b>Your answer:</b> '+q.o[e.oi]+'<div class="q-why">'+q.w[e.oi]+'</div></span></div>':'')+
+  '<div class="q-opt right" style="cursor:default"><span class="ql">✓</span><span style="flex:1"><b>Correct:</b> '+q.o[q.a]+'<div class="q-why">'+q.w[q.a]+'</div></span></div><div class="q-exp"><b>Take-home:</b> '+q.x+'</div>';}
+ else{const d=it.d;const gl=e.g==='partial'?'🟡 Partly right':e.g==='got'?'✅ Got it':'❌ Missed';
+  body='<div class="mk-q">'+(it.kind==='def'?'<b>Define:</b> '+d.term:(d.paper?'<span class="chip">🗂️ '+esc(d.paper.label)+' '+esc(d.n||'')+'</span> ':'')+(d.ctx?'<div class="sm-t muted">'+d.ctx+'</div>':'')+d.q)+'</div><div class="sm-t">Self-grade: <b>'+gl+'</b></div>';
+  ans=it.kind==='def'?'<div class="q-exp"><b>Model answer:</b> '+d.model+(d.pts&&d.pts.length?'<ul>'+d.pts.map(p=>'<li>'+p+'</li>').join('')+'</ul>':'')+'</div>':
+   it.kind==='pp'?'<div class="q-exp"><b>Marking scheme:</b> '+d.ms+'</div>':'<div class="q-exp"><b>Marking scheme:</b><ul>'+(d.ms||[]).map(p=>'<li>'+p+'</li>').join('')+'</ul>'+(d.note?'<p class="sm-t muted">💡 '+d.note+'</p>':'')+'</div>';
+  ans+='<div class="grade" data-mkg="'+id+'"><span class="sm-t muted" style="align-self:center">Re-grade:</span>'+['got','partial','missed'].map(k=>'<button data-g="'+k+'" class="'+(e.g===k?'on':'')+'">'+(k==='got'?'✅ Got it':k==='partial'?'🟡 Partly':'❌ Missed')+'</button>').join('')+'</div>';}
+ const open=S.mkShow?' open':'';
+ return '<div class="card mk-card'+(e.ok?' mk-fixed':'')+'" id="mk-'+id+'">'+head+body+when+'<details class="mk-ans"'+open+'><summary>👀 Show answer & explanation</summary>'+ans+'<div class="rev-row">'+revBtn(id,it.sec)+'</div></details>'+
+  (it.kind==='mcq'?'<div class="row" style="margin-top:.5rem"><button class="btn-soft sm" data-mkre="'+id+'">🔁 Try this one again</button></div>':'')+'</div>';}
+function mkRows(){mkInit();return Object.keys(S.mk).map(id=>({id,e:S.mk[id],it:mkItem(id)})).filter(r=>r.it);}
+function mkOpenCount(){try{return mkRows().filter(r=>!r.e.ok).length;}catch(_){return 0;}}
+function viewMist(){const rows=mkRows();const f=S.mkF||'open',L=S.mkL||'all';
+ const open=rows.filter(r=>!r.e.ok),fixed=rows.filter(r=>r.e.ok);
+ let list=f==='open'?open:f==='fixed'?fixed:rows;const lecs=[...new Set(list.map(r=>r.it.l))];if(L!=='all')list=list.filter(r=>r.it.l===L);
+ list.sort((a,b)=>(b.e.last||0)-(a.e.last||0)||b.e.n-a.e.n);
+ const mcqOpen=open.filter(r=>r.it.kind==='mcq'&&(L==='all'||r.it.l===L)).map(r=>r.id);
+ let h='<div class="page-h">📕 Mistake Book</div><p class="muted">Wrong MCQs and answers you self-grade ❌ / 🟡 land here automatically → answer right later and they move to <b>Fixed</b>.</p>';
+ h+='<div class="card mk-sum"><div class="mk-nums"><div><b class="bad">'+open.length+'</b><span>to fix</span><small>'+open.filter(r=>r.it.kind==='mcq').length+' MCQ · '+open.filter(r=>r.it.kind!=='mcq').length+' written</small></div><div><b class="good">'+fixed.length+'</b><span>fixed</span><small>right after the mistake</small></div></div>'+
+  '<div class="row" style="margin-top:.6rem;flex-wrap:wrap;gap:.4rem"><button class="btn-primary sm" data-mkretry'+(mcqOpen.length?'':' disabled')+'>🔁 Retry '+mcqOpen.length+' MCQ mistake'+(mcqOpen.length===1?'':'s')+'</button><button class="btn-soft sm" data-mkexp>'+(S.mkShow?'🙈 Hide answers':'👀 Show all answers')+'</button>'+(fixed.length?'<button class="btn-soft sm" data-mkclear>🧹 Clear fixed</button>':'')+'</div></div>';
+ h+='<div class="tabs mk-tabs" style="margin-top:1rem">'+[['open','🔴 To fix',open.length],['fixed','✅ Fixed',fixed.length],['all','📚 All',rows.length]].map(([k,t,n])=>'<button class="tab'+(f===k?' tab-active':'')+'" data-mkf="'+k+'">'+t+' ('+n+')</button>').join('')+'</div>';
+ if(lecs.length>1||L!=='all')h+='<div class="row mk-lecs" style="flex-wrap:wrap;gap:.35rem;margin:.6rem 0">'+['all'].concat(LECS.map(m=>m.id).filter(l=>lecs.includes(l)||l===L)).map(l=>{const m=modById(l);return '<button class="chip'+(L===l?' chip-ef':'')+'" data-mkl="'+l+'">'+(l==='all'?'All lectures':m.icon+' L'+m.num)+'</button>';}).join('')+'</div>';
+ h+=list.length?list.map(mkCard).join(''):'<div class="card" style="text-align:center;padding:2rem"><div style="font-size:2.2rem">'+(f==='open'?'🎉':'📭')+'</div><p class="muted">'+(f==='open'?(rows.length?'Nothing left to fix here – great work.':'No mistakes collected yet. Answer some questions and any wrong ones will appear here.'):'Nothing here yet.')+'</p></div>';
+ return h;}
+function mkRefresh(){const y=window.scrollY;$('#main').innerHTML=viewMist();window.scrollTo(0,y);renderNav();}
+let mkClearArm=0;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mkf],[data-mkl],[data-mkretry],[data-mkclear],[data-mkdel],[data-mkre],[data-mkexp],[data-mkg] button');if(!t)return;
+ if(t.dataset.mkf){S.mkF=t.dataset.mkf;S.mkL='all';save();mkRefresh();return;}
+ if(t.dataset.mkl){S.mkL=t.dataset.mkl;save();mkRefresh();return;}
+ if(t.hasAttribute('data-mkexp')){S.mkShow=!S.mkShow;save();mkRefresh();return;}
+ if(t.hasAttribute('data-mkretry')){const L=S.mkL||'all';const ids=mkRows().filter(r=>!r.e.ok&&r.it.kind==='mcq'&&(L==='all'||r.it.l===L)).map(r=>r.id);if(!ids.length)return;go('quiz',{start:{mode:'practice',ids,scope:'📕 Mistake Book retry'}});return;}
+ if(t.dataset.mkre){go('quiz',{start:{mode:'practice',ids:[t.dataset.mkre],scope:'📕 Mistake Book retry'}});return;}
+ if(t.dataset.mkdel){delete S.mk[t.dataset.mkdel];save();mkRefresh();toast('🗑️ Removed from the Mistake Book');return;}
+ if(t.hasAttribute('data-mkclear')){if(Date.now()-mkClearArm>4000){mkClearArm=Date.now();toast('Press 🧹 Clear fixed again to remove all fixed items');return;}mkClearArm=0;Object.keys(S.mk).forEach(id=>{if(S.mk[id].ok)delete S.mk[id];});save();mkRefresh();toast('🧹 Fixed items cleared');return;}
+ const g=t.closest('[data-mkg]');if(g){const id=g.dataset.mkg,v=t.dataset.g;S.pp[id]=v;const en=S.mk[id];if(en){if(v==='got'){en.ok=1;en.fx=Date.now();en.g='got';}else{en.g=v;en.ok=0;en.last=Date.now();en.n++;}}save();mkRefresh();toast(v==='got'?'✅ Marked fixed':'📕 Kept in your Mistake Book');}});
+
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
 const freshState=()=>({v:1,theme:null,ef:false,done:{},bm:{},hl:[],q:{},hist:[],sideMin:false,collapsed:{},lastView:'dash',ppMode:false,pp:{},ppAns:{},ppTab:'ov'});
@@ -2885,14 +2949,14 @@ function modPct(m){const n=m.secs.length;if(!n)return 0;return Math.round(m.secs
 function overallRead(){const all=MODULES.flatMap(m=>m.secs);return Math.round(all.filter(s=>S.done[s.id]).length/all.length*100);}
 function qStats(filter){let n=0,c=0,seen=0;QB.forEach(q=>{if(filter&&!filter(q))return;const r=S.q[q.id];if(r&&r.n){n+=r.n;c+=r.c;seen++;}});return {n,c,seen,pct:n?Math.round(c/n*100):null};}
 function updateFoot(){$('#st-read').textContent=overallRead()+'%';const s=qStats();$('#st-acc').textContent=s.pct==null?'–':s.pct+'%';$('#st-ans').textContent=s.seen+'/'+QB.length;}
-function record(q,ok){const r=S.q[q.id]||{n:0,c:0,last:0};r.n++;if(ok)r.c++;r.last=ok?1:0;S.q[q.id]=r;}
+function record(q,ok,oi){const r=S.q[q.id]||{n:0,c:0,last:0};r.n++;if(ok)r.c++;r.last=ok?1:0;S.q[q.id]=r;mkLog(q,ok,oi);}
 function ring(p,col,label){const r=34,C=2*Math.PI*r,v=p==null?0:p;return '<div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="'+r+'" fill="none" stroke-width="9" style="stroke:var(--soft)"/><circle cx="42" cy="42" r="'+r+'" fill="none" stroke-width="9" stroke-linecap="round" stroke="'+col+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-v/100))+'"/></svg><b>'+(label!=null?label:(p==null?'–':p+'%'))+'</b></div>';}
 function bar(label,p,extra){return '<div class="bar-row"><span class="lab" title="'+esc(strip(label))+'">'+label+'</span><div class="track"><i style="width:'+(p||0)+'%;background:'+lvCol(p)+'"></i><span class="th"></span></div><b>'+(p==null?'–':p+'%')+(extra||'')+'</b></div>';}
 
 /* ================= NAV ================= */
 const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'}]},
 {id:'lec',t:'Lectures',items:LECS.map(m=>({v:m.id,i:m.icon,t:'L'+m.num+' · '+m.short,mod:m}))},
-{id:'pr',t:'Practice',items:[{v:'quiz',i:'📝',t:'MCQ Bank / Exam Sim'},{v:'weak',i:'📊',t:'Weakness Analyzer'},{v:'pp',i:'🗂️',t:'Past Papers'},{v:'notes',i:'🔖',t:'Bookmarks & Highlights'}]}];
+{id:'pr',t:'Practice',items:[{v:'quiz',i:'📝',t:'MCQ Bank / Exam Sim'},{v:'mist',i:'📕',t:'Mistake Book'},{v:'weak',i:'📊',t:'Weakness Analyzer'},{v:'pp',i:'🗂️',t:'Past Papers'},{v:'notes',i:'🔖',t:'Bookmarks & Highlights'}]}];
 function renderNav(){const cur=S.lastView;$('#nav').innerHTML=GROUPS.map(g=>{const col=S.collapsed[g.id];return '<button class="nav-gh" data-g="'+g.id+'"><span>'+g.t+'</span><span class="chev'+(col?' rot':'')+'">▾</span></button><div class="nav-gb'+(col?' hide':'')+'">'+g.items.map(it=>{const m=it.mod||(it.v==='hub'?modById('hub'):null);const p=m?modPct(m):null;return '<button class="nav-item'+(cur===it.v?' nav-active':'')+'" data-v="'+it.v+'" title="'+esc(it.t)+'"><span class="nv-i">'+it.i+'</span><span class="nv-t">'+it.t+'</span>'+(m?'<span class="nv-b'+(p===100?' full':'')+'">'+p+'%</span>':'')+'</button>';}).join('')+'</div>';}).join('');
 $$('#nav [data-g]').forEach(b=>b.onclick=()=>{S.collapsed[b.dataset.g]=!S.collapsed[b.dataset.g];save();renderNav();});
 $$('#nav [data-v]').forEach(b=>b.onclick=()=>{go(b.dataset.v,b.dataset.v==='quiz'?{setup:1}:{});document.body.classList.remove('side-open');});}
@@ -2905,6 +2969,7 @@ let crumb='Dashboard';
 if(v==='dash'){main.innerHTML=viewDashboard();}
 else if(v==='quiz'){main.innerHTML='';crumb='MCQ Bank / Exam Simulator';viewQuiz(main,opt);}
 else if(v==='weak'){main.innerHTML=viewWeak();crumb='Weakness Analyzer';}
+else if(v==='mist'){main.innerHTML=viewMist();crumb='📕 Mistake Book';}
 else if(v==='notes'){main.innerHTML=viewNotes();crumb='Bookmarks & Highlights';}
 else if(v==='pp'){main.innerHTML=viewPP(opt);crumb='Past Paper Practice';}
 else{const m=modById(v);if(!m){S.lastView='dash';return render();}main.innerHTML=viewModule(m);crumb=(m.num?'Lecture '+m.num+' · ':'')+m.short;}
@@ -2920,7 +2985,7 @@ function goSec(mod,sec,term){if(S.lastView===mod){afterRender({sec,term});return
 /* ================= DASHBOARD ================= */
 function viewDashboard(){const qs=qStats(),read=overallRead();const weakN=weakTopics().length;
 const nextMod=LECS.find(m=>modPct(m)<100)||LECS[0];
-let h='<div class="hero"><h1>☢️ HTI37103 Radiation Protection – Revision Studio</h1><p>11 lectures → one connected study space. Notes are synthesised across lectures (limits, HVL, thresholds and ALARA live once in the 🧭 Key Numbers Hub), each lecture has deep-dive simulators, and '+QB.length+' exam-style MCQs feed a weakness tracker.</p><div class="row"><button class="btn-amber" data-act="cont">▶ Continue: L'+nextMod.num+' '+nextMod.short+'</button><button class="btn-soft" data-act="exam">⏱️ Mock exam (30 Q)</button><button class="btn-soft" data-act="drill">🎯 Drill my weaknesses'+(weakN?' ('+weakN+')':'')+'</button></div></div>';
+let h='<div class="hero"><h1>☢️ HTI37103 Radiation Protection – Revision Studio</h1><p>11 lectures → one connected study space. Notes are synthesised across lectures (limits, HVL, thresholds and ALARA live once in the 🧭 Key Numbers Hub), each lecture has deep-dive simulators, and '+QB.length+' exam-style MCQs feed a weakness tracker.</p><div class="row"><button class="btn-amber" data-act="cont">▶ Continue: L'+nextMod.num+' '+nextMod.short+'</button><button class="btn-soft" data-act="exam">⏱️ Mock exam (30 Q)</button><button class="btn-soft" data-act="drill">🎯 Drill my weaknesses'+(weakN?' ('+weakN+')':'')+'</button><button class="btn-soft" data-act="mist">📕 Mistake Book'+(mkOpenCount()?' ('+mkOpenCount()+')':'')+'</button></div></div>';
 h+='<div class="grid3"><div class="card stat-card">'+ring(read,'#6366f1')+'<div><b>Notes read</b><div class="muted sm-t">'+MODULES.flatMap(m=>m.secs).filter(s=>S.done[s.id]).length+' of '+MODULES.flatMap(m=>m.secs).length+' sections ticked ✓</div></div></div>'+
 '<div class="card stat-card">'+ring(qs.pct,lvCol(qs.pct))+'<div><b>MCQ accuracy</b><div class="muted sm-t">'+qs.c+' correct of '+qs.n+' attempts</div></div></div>'+
 '<div class="card stat-card">'+ring(Math.round(qs.seen/QB.length*100),'#a855f7',qs.seen)+'<div><b>Questions seen</b><div class="muted sm-t">out of '+QB.length+' in the bank · '+weakN+' weak topic'+(weakN===1?'':'s')+' &lt; 70%</div></div></div></div>';
@@ -2932,6 +2997,7 @@ const ACTIONS={
 cont(){const m=LECS.find(m=>modPct(m)<100)||LECS[0];const s=m.secs.find(s=>!S.done[s.id]);go(m.id);if(s)setTimeout(()=>goSec(m.id,s.id),50);},
 exam(){go('quiz',{start:{mode:'exam',lec:'all',n:30}});},
 drill(){startDrill();},
+mist(){go('mist');},
 open(b){go(b.dataset.id);},
 reset(){if(confirmReset){S.q={};S.hist=[];save();toast('MCQ statistics reset');render();confirmReset=false;}else{confirmReset=true;toast('Press reset again to confirm');setTimeout(()=>confirmReset=false,4000);}},
 allDone(){const m=modById(S.lastView);m.secs.forEach(s=>S.done[s.id]=true);save();render();toast('✅ Whole module marked read');},
@@ -3051,22 +3117,22 @@ $$('.q-opt',main).forEach(b=>b.onclick=()=>pick(+b.dataset.o));
 $$('[data-jump]',main).forEach(b=>b.onclick=()=>{Q.idx=+b.dataset.jump;drawQuiz(main);});
 $$('[data-q]',main).forEach(b=>b.onclick=()=>qAct(b.dataset.q));
 if(exam){const tick=()=>{const left=Math.max(0,Q.dur-Math.floor((Date.now()-Q.t0)/1000));const el=$('#timer');if(el)el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(examTimer);toast('⏰ Time is up – exam submitted');finishQuiz();}};clearInterval(examTimer);examTimer=setInterval(tick,1000);tick();}}
-function pick(oi){const q=qById(Q.list[Q.idx]);if(Q.mode==='practice'){if(Q.ans[q.id]!=null)return;Q.ans[q.id]=oi;const ok=oi===q.a;if(ok)Q.correct++;record(q,ok);save();}else{Q.ans[q.id]=oi;}drawQuiz($('#main'));}
+function pick(oi){const q=qById(Q.list[Q.idx]);if(Q.mode==='practice'){if(Q.ans[q.id]!=null)return;Q.ans[q.id]=oi;const ok=oi===q.a;if(ok)Q.correct++;record(q,ok,oi);save();}else{Q.ans[q.id]=oi;}drawQuiz($('#main'));}
 function qAct(a){const main=$('#main');if(a==='setup'){clearInterval(examTimer);viewQuiz(main,{setup:1});return;}
 if(a==='prev'&&Q.idx>0)Q.idx--;if(a==='next'&&Q.idx<Q.list.length-1)Q.idx++;
 if(a==='flag'){Q.flag=Q.flag||{};const id=Q.list[Q.idx];Q.flag[id]=!Q.flag[id];}
 if(a==='finish'){if(Q.mode==='exam'){const un=Q.list.filter(id=>Q.ans[id]==null).length;if(un&&!Q.confirm){Q.confirm=true;toast('⚠️ '+un+' unanswered – press Submit again to finish');return;}}finishQuiz();return;}
 drawQuiz(main);window.scrollTo({top:0,behavior:'smooth'});}
-function finishQuiz(){clearInterval(examTimer);if(Q.mode==='exam'){Q.correct=0;Q.list.forEach(id=>{const q=qById(id),a=Q.ans[id];const ok=a===q.a;if(ok)Q.correct++;record(q,ok);});}
+function finishQuiz(){clearInterval(examTimer);if(Q.mode==='exam'){Q.correct=0;mkQuiet=true;Q.list.forEach(id=>{const q=qById(id),a=Q.ans[id];const ok=a===q.a;if(ok)Q.correct++;record(q,ok,a);});mkQuiet=false;const wr=Q.list.length-Q.correct;if(wr)setTimeout(()=>toast('📕 '+wr+' wrong answer'+(wr===1?'':'s')+' saved to your Mistake Book'),300);}
 const n=Q.mode==='exam'?Q.list.length:Object.keys(Q.ans).length;Q.done=true;if(n){S.hist.push({d:Date.now(),mode:Q.mode==='exam'?'Exam':'Practice',scope:Q.scope,c:Q.correct,n});if(S.hist.length>40)S.hist=S.hist.slice(-40);}save();renderNav();drawQuiz($('#main'));window.scrollTo(0,0);}
 function quizReview(){const n=Q.mode==='exam'?Q.list.length:Object.keys(Q.ans).length;const p=n?Math.round(Q.correct/n*100):0;const byL={};
 Q.list.forEach(id=>{const q=qById(id);if(Q.mode!=='exam'&&Q.ans[id]==null)return;byL[q.l]=byL[q.l]||{c:0,n:0};byL[q.l].n++;if(Q.ans[id]===q.a)byL[q.l].c++;});
 let h='<div class="page-h">'+(p>=80?'🏆':p>=70?'👍':'📈')+' Result: '+Q.correct+' / '+n+' ('+p+'%)</div><p class="muted">'+esc(Q.scope)+' · '+(p>=70?'Above the 70% mastery line.':'Below the 70% mastery line → review the explanations below, then drill.')+'</p>';
-h+='<div class="grid2"><div class="card stat-card">'+ring(p,lvCol(p))+'<div><b>'+(Q.mode==='exam'?'Exam':'Practice')+' score</b><div class="sm-t muted">Time: '+Math.round((Date.now()-Q.t0)/60000)+' min</div><div class="row" style="margin-top:.5rem"><button class="btn-primary sm" data-r="again">↻ New quiz</button><button class="btn-soft sm" data-r="wrong">Retry wrong ones</button><button class="btn-soft sm" data-r="weak">📊 Analyzer</button></div></div></div><div class="card"><b>By lecture</b>'+Object.entries(byL).map(([l,v])=>bar(LEC_NAMES[l],Math.round(v.c/v.n*100),' <span class="muted sm-t">'+v.c+'/'+v.n+'</span>')).join('')+'</div></div>';
+h+='<div class="grid2"><div class="card stat-card">'+ring(p,lvCol(p))+'<div><b>'+(Q.mode==='exam'?'Exam':'Practice')+' score</b><div class="sm-t muted">Time: '+Math.round((Date.now()-Q.t0)/60000)+' min</div><div class="row" style="margin-top:.5rem"><button class="btn-primary sm" data-r="again">↻ New quiz</button><button class="btn-soft sm" data-r="wrong">Retry wrong ones</button><button class="btn-soft sm" data-r="weak">📊 Analyzer</button><button class="btn-soft sm" data-r="mist">📕 Mistake Book</button></div></div></div><div class="card"><b>By lecture</b>'+Object.entries(byL).map(([l,v])=>bar(LEC_NAMES[l],Math.round(v.c/v.n*100),' <span class="muted sm-t">'+v.c+'/'+v.n+'</span>')).join('')+'</div></div>';
 h+='<h2 class="h2" style="margin:1rem 0 .5rem">🔍 Review</h2>'+Q.list.map((id,i)=>{const q=qById(id),a=Q.ans[id];if(Q.mode!=='exam'&&a==null)return '';const ok=a===q.a;
 return '<details class="acc"'+(ok?'':' open')+'><summary>'+(ok?'✅':'❌')+' Q'+(i+1)+'. '+q.q+'</summary><div>'+q.o.map((o,oi)=>'<div class="q-opt '+(oi===q.a?'right':oi===a?'wrong':'')+'" style="cursor:default"><span class="ql">'+(oi===q.a?'✓':oi===a?'✗':'·')+'</span><span style="flex:1">'+o+'<div class="q-why">'+q.w[oi]+'</div></span></div>').join('')+(a==null?'<p class="bad">Not answered.</p>':'')+'<div class="q-exp"><b>Take-home:</b> '+q.x+'</div>'+(ok?'':'<div class="rev-row">'+revBtn(q.id,qSecOf(q))+'</div>')+'</div></details>';}).join('');
 return h;}
-function bindReview(main){$$('[data-r]',main).forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(r==='again')viewQuiz(main,{setup:1});else if(r==='weak')go('weak');else{const ids=Q.list.filter(id=>Q.ans[id]!==qById(id).a);if(!ids.length){toast('🎉 Nothing wrong to retry');return;}startQuiz({mode:'practice',ids,scope:'Retry wrong answers',keepOrder:false});drawQuiz(main);}});}
+function bindReview(main){$$('[data-r]',main).forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(r==='again')viewQuiz(main,{setup:1});else if(r==='weak')go('weak');else if(r==='mist')go('mist');else{const ids=Q.list.filter(id=>Q.ans[id]!==qById(id).a);if(!ids.length){toast('🎉 Nothing wrong to retry');return;}startQuiz({mode:'practice',ids,scope:'Retry wrong answers',keepOrder:false});drawQuiz(main);}});}
 document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='select'||tag==='textarea')return;
 if(e.key==='/'){e.preventDefault();$('#q-search').focus();return;}
 if(S.lastView==='quiz'&&Q&&!Q.done&&$('.q-opt')){const k=parseInt(e.key,10);if(k>=1&&k<=5){const b=$$('.q-opt')[k-1];if(b&&!b.disabled)b.click();}else if(e.key==='Enter'||e.key==='ArrowRight'){const nb=$('[data-q="next"]')||$('[data-q="finish"]');if(nb){e.preventDefault();nb.click();}}else if(e.key==='ArrowLeft'){const pb=$('[data-q="prev"]');if(pb&&!pb.disabled)pb.click();}}});
@@ -3096,7 +3162,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!
 
 /* ================= BOOT ================= */
 applyTheme();applyEF();applyPPMode();applySide();updateFoot();
-if(!['dash','quiz','weak','notes','pp'].includes(S.lastView)&&!modById(S.lastView))S.lastView='dash';
+if(!['dash','quiz','weak','notes','pp','mist'].includes(S.lastView)&&!modById(S.lastView))S.lastView='dash';
 if(S.lastView==='quiz')S.lastView='dash';
 render();
 </script>
