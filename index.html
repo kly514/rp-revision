@@ -306,6 +306,7 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .rs-row{margin-top:.75rem;padding-top:.6rem;border-top:1px dashed var(--border)}
 .rs-cyc{margin:.4rem 0;padding:.45rem .7rem;border-radius:.7rem;background:var(--page);font-size:.92em}
 .rs-hook{margin-top:.8rem;padding:.7rem .85rem;border-radius:.8rem;background:var(--ef-bg,rgba(245,158,11,.12));line-height:1.7}
+.fig svg.dgm{width:100%;max-width:580px;background:var(--soft);border-radius:14px;padding:8px;box-sizing:border-box}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -2726,6 +2727,276 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-revsec]');
  else goSec(i.m.id,sec);
  setTimeout(()=>{const f=document.getElementById('fact-'+b.dataset.revq);if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),2200);}},S.lastView===i.m.id?700:500);
  setTimeout(showRet,80);});
+
+/* ================= EXTRA DIAGRAMS (drawn inline, theme-aware) ================= */
+const FC={i:'#6366f1',a:'#f59e0b',g:'#10b981',r:'#ef4444',s:'#0ea5e9',v:'#8b5cf6',p:'#ec4899',k:'#64748b'};
+const f1=n=>Math.round(n*10)/10;
+function fSvg(w,h,body,lab){return '<svg viewBox="0 0 '+w+' '+h+'" class="dgm" role="img" aria-label="'+lab+'">'+body+'</svg>';}
+function fT(x,y,t,o){o=o||{};return '<text x="'+f1(x)+'" y="'+f1(y)+'" font-size="'+(o.fs||14)+'"'+(o.b?' font-weight="800"':'')+' text-anchor="'+(o.a||'middle')+'"'+(o.c?' style="fill:'+o.c+'"':'')+(o.it?' font-style="italic"':'')+'>'+t+'</text>';}
+function fB(x,y,w,h,c,lines,o){o=o||{};let s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.rx==null?10:o.rx)+'" style="fill:'+c+';fill-opacity:'+(o.op==null?.15:o.op)+';stroke:'+c+'" stroke-width="'+(o.sw||1.8)+'"'+(o.d?' stroke-dasharray="6 4"':'')+'/>';
+ const fs=o.fs||14,lh=fs*1.28,n=lines.length,y0=y+h/2-(n-1)*lh/2+fs*.36;lines.forEach((t,i)=>{s+=fT(x+w/2,y0+i*lh,t,{fs:i===0&&!o.nb?fs:fs-1.5,b:i===0&&!o.nb});});return s;}
+function fA(x1,y1,x2,y2,c,o){o=o||{};c=c||'var(--dg-stroke)';const a=Math.atan2(y2-y1,x2-x1),L=10;const P=t=>f1(x2-L*Math.cos(a+t))+','+f1(y2-L*Math.sin(a+t));
+ return '<line x1="'+f1(x1)+'" y1="'+f1(y1)+'" x2="'+f1(x2-7*Math.cos(a))+'" y2="'+f1(y2-7*Math.sin(a))+'" style="stroke:'+c+'" stroke-width="'+(o.w||2.2)+'"'+(o.d?' stroke-dasharray="5 4"':'')+'/><polygon points="'+f1(x2)+','+f1(y2)+' '+P(-.45)+' '+P(.45)+'" style="fill:'+c+'"/>';}
+function fL(x1,y1,x2,y2,c,o){o=o||{};return '<line x1="'+f1(x1)+'" y1="'+f1(y1)+'" x2="'+f1(x2)+'" y2="'+f1(y2)+'" style="stroke:'+(c||'var(--dg-stroke)')+'" stroke-width="'+(o.w||1.8)+'"'+(o.d?' stroke-dasharray="5 4"':'')+'/>';}
+function fC(cx,cy,r,c,o){o=o||{};return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" style="fill:'+(o.f||c)+';fill-opacity:'+(o.op==null?.15:o.op)+';stroke:'+c+'" stroke-width="'+(o.sw||1.8)+'"'+(o.d?' stroke-dasharray="6 5"':'')+'/>';}
+function fP(d,c,o){o=o||{};return '<path d="'+d+'" style="fill:'+(o.f||'none')+';fill-opacity:'+(o.op==null?1:o.op)+';stroke:'+(c||'var(--dg-stroke)')+'" stroke-width="'+(o.w||2)+'"'+(o.d?' stroke-dasharray="5 4"':'')+' stroke-linecap="round" stroke-linejoin="round"/>';}
+function fArc(cx,cy,r1,r2,a0,a1,c,op){const R=Math.PI/180,p=(r,a)=>f1(cx+r*Math.cos((a-90)*R))+' '+f1(cy+r*Math.sin((a-90)*R)),lg=a1-a0>180?1:0;
+ return '<path d="M'+p(r2,a0)+' A'+r2+' '+r2+' 0 '+lg+' 1 '+p(r2,a1)+' L'+p(r1,a1)+' A'+r1+' '+r1+' 0 '+lg+' 0 '+p(r1,a0)+' Z" style="fill:'+c+';fill-opacity:'+(op||.3)+';stroke:'+c+'" stroke-width="1.8"/>';}
+function fPerson(x,y,s,c){s=s||1;c=c||'var(--dg-stroke)';return '<circle cx="'+x+'" cy="'+(y-38*s)+'" r="'+(9*s)+'" style="fill:none;stroke:'+c+'" stroke-width="2"/>'+fP('M'+x+' '+(y-29*s)+' V'+(y-4*s)+' M'+(x-15*s)+' '+(y-21*s)+' L'+x+' '+(y-16*s)+' L'+(x+15*s)+' '+(y-21*s)+' M'+x+' '+(y-4*s)+' L'+(x-10*s)+' '+(y+14*s)+' M'+x+' '+(y-4*s)+' L'+(x+10*s)+' '+(y+14*s),c);}
+const FIGS=[];const addFig=(sec,pos,svg,cap)=>FIGS.push({sec,pos,svg,cap});
+
+/* L1 – three principles */
+addFig('l1-prin','start',fSvg(480,150,
+ fB(6,22,140,106,FC.i,['① Justification','Is the benefit','greater than harm?'])+fA(148,75,170,75)+
+ fB(172,22,140,106,FC.a,['② Optimisation','ALARA →','time · distance','· barrier'])+fA(314,75,336,75)+
+ fB(338,22,136,106,FC.g,['③ Dose limits','workers 20 mSv','public 1 mSv','not patients'])+fT(240,146,'Always in this order – a limit is the last safety net, not the target',{fs:11.5,it:1}),'Three principles of radiation protection'),
+ 'Justify first → then keep doses ALARA → limits apply to workers and public, never to patients.');
+
+/* L1 – sources */
+addFig('l1-src','start',fSvg(480,230,
+ fB(165,6,150,38,FC.k,['☢️ Radiation sources'])+fA(220,44,120,70)+fA(260,44,360,70)+
+ fB(10,72,220,150,FC.g,['🌿 Natural','☀️ Cosmic (sun, stars → air →','neutrons, muons, pions)','🪨 Terrestrial: U, Th, Ra in crust','💨 Radon gas (from uranium)'],{fs:13.5})+
+ fB(250,72,220,150,FC.v,['🏭 Man-made','🏥 Medical imaging & RT','⚛️ Nuclear power','🏗️ Industrial uses','🛃 Security scanning'],{fs:13.5}),'Natural versus man-made radiation sources'),
+ 'Natural sources give most of our dose; medical use is by far the biggest man-made source.');
+
+/* L1 – Daya Bay EPZ */
+addFig('l1-daya','start',fSvg(480,250,
+ fC(170,125,112,FC.s,{op:.08,d:1})+fC(170,125,52,FC.a,{op:.18})+'<circle cx="170" cy="125" r="9" style="fill:'+FC.r+'"/>'+fT(170,105,'Daya Bay',{fs:12,b:1})+fT(170,150,'NPP',{fs:12,b:1})+
+ '<circle cx="205" cy="152" r="4" style="fill:'+FC.k+'"/>'+fT(212,170,'Ping Chau',{fs:11,a:'start'})+
+ fA(222,118,330,70,FC.a)+fA(280,125,330,150,FC.s)+
+ fB(332,36,144,68,FC.a,['~10 miles','Plume EPZ','→ shelter, listen'],{fs:13})+fB(332,118,144,68,FC.s,['~50 miles','Ingestion EPZ','→ food & water control'],{fs:13})+
+ fT(332,214,'💊 KI tablets block thyroid',{fs:12,a:'start'})+fT(330,232,'🏛️ Security Bureau leads',{fs:11.5,a:'start'})+fT(170,246,'(not to scale)',{fs:10.5,it:1}),'Daya Bay emergency planning zones'),
+ 'Two Emergency Planning Zones (EPZ): inside the plume zone you shelter; the wider ingestion zone controls food and water.');
+
+/* L1 – PolyU chain of responsibility */
+addFig('l1-org','end',fSvg(480,300,
+ ['🏛️ President of PolyU','🦺 HSO of PolyU','👔 Head of Department','🦺 Departmental HSO','🧑‍🔬 Departmental radiation supervisor','👩‍🎓 Radiation end-user (you)'].map((t,i)=>fB(60+i*12,8+i*48,360-i*24,38,i===5?FC.g:FC.i,[t],{fs:13.5,op:i===5?.2:.1+i*.02})+(i<5?fA(240,46+i*48,240,56+i*48):'')).join('')
+ ,'Chain of responsibility at PolyU'),'Chain of responsibility (bottom → top): problems are reported upward one step at a time.');
+
+/* L2 – direct vs indirect action + outcomes */
+const helix=(x,y,w)=>{let a='',b='',r='';for(let i=0;i<=w;i+=4){const yy=Math.sin(i/12)*11;a+=(i?'L':'M')+f1(x+i)+' '+f1(y+yy)+' ';b+=(i?'L':'M')+f1(x+i)+' '+f1(y-yy)+' ';if(i%12===0)r+='M'+f1(x+i)+' '+f1(y+yy)+' L'+f1(x+i)+' '+f1(y-yy)+' ';}return fP(a,FC.s)+fP(b,FC.v)+fP(r,'var(--dg-stroke)',{w:1.2});};
+addFig('l2-dna','start',fSvg(480,300,
+ fT(120,20,'DIRECT action',{b:1,fs:14})+fT(360,20,'INDIRECT action',{b:1,fs:14})+
+ fP('M20 45 l14 8 l-8 6 l14 8 l-8 6 l14 8 l-8 6 L70 105',FC.a,{w:2.4})+helix(70,112,120)+fT(130,145,'ray hits DNA itself',{fs:12})+fT(130,161,'(high-LET mainly)',{fs:11,it:1})+
+ fP('M262 45 l14 8 l-8 6 l14 8 l-8 6 l14 8 l-8 6 L310 100',FC.a,{w:2.4})+fC(318,106,17,FC.s)+fT(318,111,'H₂O',{fs:12,b:1})+fA(336,106,362,106)+fC(380,106,16,FC.r)+fT(380,111,'OH•',{fs:12,b:1})+fA(392,118,405,132,FC.r)+helix(350,148,120)+
+ fT(432,100,'free radical',{fs:10.5,it:1})+fT(410,180,'water → radicals → DNA (most X-ray damage)',{fs:11,a:'end'})+
+ fL(20,196,460,196,'var(--dg-stroke)',{d:1})+fT(240,216,'After the DNA is damaged…',{fs:13,b:1})+
+ fB(8,228,148,64,FC.g,['✅ Repaired','→ viable cell'],{fs:13})+fB(166,228,148,64,FC.k,['💀 Cell death','(apoptosis)'],{fs:13})+fB(324,228,148,64,FC.r,['⚠️ Transformed','mutation → cancer?'],{fs:13}),'Direct and indirect DNA damage and outcomes'),
+ 'Direct = radiation breaks DNA itself; indirect = it splits water into free radicals that attack DNA. Repair is assumed to be not 100% effective.');
+
+/* L2 – cell-cycle wheel (inserted inside the RS explanation) */
+addFig('l2-rs',{after:'→ back to G1</p>'},fSvg(480,250,
+ fArc(130,125,58,108,0,160,FC.k,.18)+fArc(130,125,58,108,160,265,FC.g,.35)+fArc(130,125,58,108,265,325,FC.r,.3)+fArc(130,125,58,108,325,360,FC.r,.55)+
+ fT(195,85,'G1',{b:1,fs:16})+fT(110,215,'S',{b:1,fs:18})+fT(46,105,'G2',{b:1,fs:16})+fT(100,34,'M',{b:1,fs:16})+fT(130,121,'cell',{fs:12})+fT(130,137,'cycle',{fs:12})+
+ fB(262,22,210,62,FC.r,['🔴 G2 + M = MOST sensitive','about to divide → no time','to repair'],{fs:13})+fB(262,96,210,62,FC.g,['🟢 (late) S = MOST resistant','copying DNA → repair active,','spare copy as template'],{fs:13})+fB(262,170,210,62,FC.k,['⚪ G1 = in between','growing phase'],{fs:13}),'Cell cycle radiosensitivity'),
+ 'G1 → S → G2 → M. Red = most radiosensitive (G2/M), green = most resistant (late S).');
+
+/* L2 – ARS dose scale */
+const lx=d=>40+200*Math.log10(d);
+addFig('l2-ars','start',fSvg(480,210,
+ fB(lx(1),40,lx(10)-lx(1),56,FC.a,['🩸 Bone marrow','1–10 Gy · ~30 d'],{fs:12.5,rx:6})+fB(lx(10),40,lx(50)-lx(10),56,FC.p,['🤢 GI','10–50 Gy · 7–15 d'],{fs:12.5,rx:6})+fB(lx(50),40,lx(150)-lx(50),56,FC.r,['🧠 CNS','>50 Gy · 2–3 d'],{fs:12,rx:6})+
+ fA(30,130,465,130)+[1,2,5,10,20,50,100].map(d=>fL(lx(d),124,lx(d),136)+fT(lx(d),154,d+(d===100?' Gy':''),{fs:12})).join('')+
+ '<rect x="'+f1(lx(2))+'" y="104" width="'+f1(lx(3)-lx(2))+'" height="20" style="fill:'+FC.r+';fill-opacity:.55"/>'+fT(lx(2.5),180,'▲ LD50/30 ≈ 2–3 Gy',{fs:13,b:1,c:FC.r})+fT(lx(2.5),198,'kills 50% in 30 days',{fs:11.5,it:1})+
+ fT(240,22,'Whole-body dose → which syndrome kills, and how fast',{fs:13,b:1}),'Acute radiation syndrome dose bands'),
+ 'Higher dose → a faster-dividing system fails sooner. Survival time drops from ~30 days to 2–3 days.');
+
+/* L2 – skin CRI grades */
+const sg=[['I','Dry','desquamation','>2 Gy',FC.a,50],['II','Moist','desquamation','>15 Gy',FC.p,80],['III','Ulceration','','>40 Gy',FC.r,110],['IV','Necrosis','','>550 Gy',FC.v,140]];
+addFig('l2-organ','end',fSvg(480,232,
+ sg.map((g,i)=>{const x=16+i*116,h=g[5],base=200;return '<rect x="'+x+'" y="'+(base-h)+'" width="100" height="'+h+'" rx="8" style="fill:'+g[4]+';fill-opacity:.25;stroke:'+g[4]+'" stroke-width="1.8"/>'+fT(x+50,base-h-8,'Grade '+g[0],{b:1,fs:13})+fT(x+50,222,g[3],{b:1,fs:14,c:g[4]})+(g[2]?fT(x+50,base-h/2-3,g[1],{fs:12.5})+fT(x+50,base-h/2+12,g[2],{fs:11}):fT(x+50,base-h/2+4,g[1],{fs:12.5}));}).join('')+
+ fT(240,18,'Skin reactions climb with dose (CRI manifest stage)',{b:1,fs:13}),'Cutaneous radiation injury grades'),
+ 'Dry desquamation (>2 Gy) → moist (>15 Gy) → ulceration (>40 Gy) → necrosis (>550 Gy).');
+
+/* L3 – quantity ladder */
+addFig('l3-units','start',fSvg(480,250,
+ fB(6,14,140,64,FC.s,['Exposure X','ionisation in air','C/kg (R)'],{fs:13})+fA(148,46,168,46)+fB(170,14,140,64,FC.s,['KERMA','energy released','Gy'],{fs:13})+fA(312,46,332,46)+fB(334,14,140,64,FC.i,['Absorbed D','energy ÷ mass','Gy = J/kg'],{fs:13})+
+ fP('M404 80 V112 H76 V138',FC.a,{w:2.2})+'<polygon points="76,146 70,134 82,134" style="fill:'+FC.a+'"/>'+fT(240,106,'× W_R (radiation type)',{fs:12.5,b:1,c:FC.a})+
+ fB(6,148,140,64,FC.a,['Equivalent H_T','organ dose','Sv'],{fs:13})+fA(148,180,168,180)+fB(170,148,140,64,FC.v,['Effective E','Σ W_T × H_T','Sv (risk)'],{fs:13})+fA(312,180,332,180)+fB(334,148,140,64,FC.k,['Collective S','Σ E × people','man-Sv'],{fs:13})+
+ fT(240,240,'× W_T (organ sensitivity), then add all organs →',{fs:12,it:1}),'Ladder of radiation dose quantities'),
+ 'Each step adds one idea: physics (X, KERMA, D) → radiation type (W_R) → organ sensitivity (W_T) → whole population.');
+
+/* L3 – exposure vs contamination */
+const pr=(x,lab,sub,extra)=>fB(x,8,150,212,FC.k,[''],{op:.05})+fPerson(x+75,140,1.5)+extra+fT(x+75,28,lab[0],{b:1,fs:13})+fT(x+75,44,lab[1],{b:1,fs:13})+fT(x+75,200,sub[0],{fs:11.5})+fT(x+75,214,sub[1],{fs:11.5});
+const dots=(xs)=>xs.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" style="fill:'+FC.r+'"/>').join('');
+addFig('l3-route','start',fSvg(480,228,
+ pr(5,['External','exposure'],['source outside body','α: no risk'],'<circle cx="25" cy="95" r="8" style="fill:'+FC.a+'"/>'+fA(34,95,60,95,FC.a)+fA(34,88,60,72,FC.a))+
+ pr(165,['External','contamination'],['on skin / clothes','β: skin risk'],dots([[222,118],[255,96],[226,152],[248,170],[240,68]]))+
+ pr(325,['Internal','contamination'],['inside the body','α: MAJOR risk'],dots([[400,104],[398,118],[402,130],[400,84]])+fC(400,108,14,FC.r,{op:.1,d:1})),'External exposure versus contamination'),
+ 'α particles are harmless outside the body but the biggest danger once inside (they hit living cells directly).');
+
+/* L4 – radon house */
+addFig('l4-radon','start',fSvg(480,260,
+ fP('M60 110 L160 50 L260 110',FC.k,{w:2.4})+'<rect x="75" y="110" width="170" height="90" style="fill:'+FC.k+';fill-opacity:.06;stroke:'+FC.k+'" stroke-width="2"/>'+
+ '<rect x="75" y="200" width="170" height="38" style="fill:'+FC.a+';fill-opacity:.18;stroke:'+FC.a+'" stroke-width="1.8"/>'+fT(160,224,'basement: Rn builds up',{fs:11.5})+
+ '<rect x="0" y="238" width="320" height="22" style="fill:'+FC.k+';fill-opacity:.25"/>'+fT(160,254,'rock & soil: U-238 → Ra → Rn-222',{fs:11.5,b:1})+
+ [84,236].map(x=>fA(x,238,x,206,FC.r,{w:2.4})).join('')+fT(252,206,'↑ cracks,',{fs:11,a:'start',c:FC.r})+fT(252,220,'joints, pipes',{fs:11,a:'start',c:FC.r})+
+ fPerson(140,182,.85)+fT(205,150,'💨 inhales',{fs:12})+
+ fB(330,14,146,90,FC.r,['🫁 Why it harms','progeny Po-218,','Po-214 → α in','bronchi → lung cancer'],{fs:12.5})+
+ fB(330,118,146,78,FC.g,['🛠️ Fix it','ventilate basement','seal floor cracks'],{fs:12.5})+fT(403,216,'~2 mSv/yr',{fs:13,b:1,c:FC.r})+fT(403,232,'largest natural source',{fs:11}),'How radon enters a house'),
+ 'Radon gas seeps up from uranium in the ground, builds up indoors, and its α-emitting daughters irradiate the lungs.');
+
+/* L4 – UV and the atmosphere */
+addFig('l4-uv','start',fSvg(480,215,
+ fT(240,18,'☀️ Sun',{fs:15,b:1})+'<rect x="10" y="84" width="460" height="30" rx="8" style="fill:'+FC.s+';fill-opacity:.18;stroke:'+FC.s+'" stroke-width="1.5"/>'+fT(470,104,'ozone layer',{fs:11.5,a:'end',it:1})+
+ '<rect x="10" y="180" width="460" height="28" rx="6" style="fill:'+FC.g+';fill-opacity:.18"/>'+fT(240,199,'Earth’s surface',{fs:12})+
+ fA(70,30,70,180,FC.v,{w:3})+fT(84,56,'UVA',{b:1,a:'start'})+fT(84,72,'400–315 nm',{fs:11,a:'start'})+fT(84,146,'> 90% of surface UV',{fs:11.5,a:'start'})+fT(84,162,'tanning, ageing',{fs:11,a:'start',it:1})+
+ fA(240,30,240,132,FC.a,{w:3})+fP('M240 136 V176',FC.a,{w:1.6,d:1})+fT(254,56,'UVB',{b:1,a:'start'})+fT(254,72,'315–280 nm',{fs:11,a:'start'})+fT(254,146,'much absorbed;',{fs:11.5,a:'start'})+fT(254,162,'sunburn, vit D',{fs:11,a:'start',it:1})+
+ fA(400,30,400,92,FC.r,{w:3})+fT(400,140,'✖',{fs:20,c:FC.r})+fT(412,56,'UVC',{b:1,a:'start'})+fT(412,72,'280–100',{fs:11,a:'start'})+fT(400,164,'totally absorbed',{fs:11}),'UV bands and atmospheric absorption'),
+ 'Shorter wavelength = more energy, but the atmosphere filters it: UVC never reaches us, most UVB is absorbed, UVA gets through.');
+
+/* L5 – how detection works */
+addFig('l5-basics','start',fSvg(480,175,
+ fB(4,20,108,70,FC.a,['☢️ Radiation','α β γ n'],{fs:13})+fA(114,55,130,55)+fB(132,20,108,70,FC.i,['⚡ Interacts','ionises or','excites'],{fs:13})+fA(242,55,258,55)+fB(260,20,100,70,FC.v,['📈 Signal','pulse or','current'],{fs:13})+fA(362,55,378,55)+fB(380,20,96,70,FC.g,['🔢 Reading','counts,','dose rate'],{fs:13})+
+ fT(240,118,'Detector type = what the radiation interacts with:',{fs:12.5,b:1})+fB(16,130,140,36,FC.s,['🎈 Gas-filled'],{fs:13})+fB(170,130,140,36,FC.p,['✨ Scintillator'],{fs:13})+fB(324,130,140,36,FC.k,['💎 Semiconductor'],{fs:13}),'Chain of radiation detection'),
+ 'Every detector does the same job: turn invisible ionisation into a measurable electrical signal.');
+
+/* L5 – scintillation + PMT */
+const dyn=[0,1,2,3,4].map(i=>'<rect x="'+(232+i*36)+'" y="'+(i%2?118:78)+'" width="22" height="9" rx="2" style="fill:'+FC.v+';fill-opacity:.6"/>').join('');
+addFig('l5-scint','start',fSvg(480,205,
+ fA(10,100,52,100,FC.a,{w:3})+fT(30,88,'γ',{fs:16,b:1,c:FC.a})+fB(54,60,90,80,FC.s,['NaI','crystal'],{fs:13,op:.25})+fP('M146 100 q6 -10 12 0 t12 0 t12 0 t12 0',FC.g,{w:2.4})+fT(170,82,'light',{fs:11.5,c:FC.g})+
+ '<rect x="195" y="60" width="240" height="80" rx="40" style="fill:'+FC.v+';fill-opacity:.08;stroke:'+FC.v+'" stroke-width="2"/>'+fL(205,66,205,134,FC.a,{w:4})+dyn+fP('M216 100 L240 87 L268 118 L304 87 L340 118 L376 87 L408 100',FC.r,{w:1.4,d:1})+fA(435,100,470,100,FC.r,{w:3})+
+ fT(205,160,'photocathode',{fs:11.5})+fT(320,160,'dynodes multiply e⁻',{fs:11.5})+fT(455,128,'pulse',{fs:11.5})+fT(315,52,'Photomultiplier tube (PMT)',{fs:12.5,b:1})+
+ fT(240,192,'radiation → light → electrons → ×10⁶ → electrical pulse (size ∝ energy)',{fs:11.5,it:1}),'Scintillation detector with photomultiplier tube'),
+ 'The crystal turns radiation into light; the PMT turns light into electrons and multiplies them into a pulse.');
+
+/* L5 – pulse height spectrum */
+let spec='M40 180 L60 150 C90 140 120 138 150 128 C165 122 170 110 178 104 C186 112 196 130 220 140 C260 150 300 148 330 150 C345 151 352 120 356 70 C360 38 368 22 374 22 C380 22 388 38 392 70 C396 120 404 166 420 178 L460 180';
+addFig('l5-phs','start',fSvg(480,225,
+ fA(40,180,470,180)+fA(40,180,40,10)+fT(22,96,'counts',{fs:12}).replace('<text','<text transform="rotate(-90 22 96)"')+fT(452,200,'energy →',{fs:12})+
+ fP(spec,FC.i,{w:2.4,f:FC.i,op:.12})+fL(358,46,390,46,FC.r,{w:2.4})+fT(398,50,'← FWHM',{fs:12,b:1,c:FC.r,a:'start'})+fL(374,22,374,180,FC.k,{d:1})+fT(374,198,'662 keV',{fs:12,b:1})+
+ fT(374,14,'photopeak',{fs:11.5})+fT(178,96,'backscatter',{fs:11.5})+fT(245,170,'Compton continuum',{fs:11.5})+
+ fT(240,218,'FWHM % = width at half height ÷ peak energy × 100 → smaller = sharper',{fs:11.5,it:1}),'Cs-137 pulse height spectrum'),
+ 'Cs-137 spectrum: the photopeak (all energy absorbed) sits at 662 keV; its width at half-height (FWHM) measures energy resolution.');
+
+/* L5 – IC vs GM pulses */
+const trace=(x,ys)=>{let d='M'+x+' 120';ys.forEach((h,i)=>{const xx=x+18+i*38;d+=' L'+xx+' 120 L'+(xx+3)+' '+(120-h)+' L'+(xx+12)+' 120';});return d+' L'+(x+200)+' 120';};
+addFig('l5-icgm','start',fSvg(480,190,
+ fB(6,10,218,140,FC.s,[''],{op:.06})+fB(256,10,218,140,FC.r,[''],{op:.06})+fT(115,32,'Ion chamber',{b:1})+fT(365,32,'Geiger–Müller',{b:1})+
+ fP(trace(14,[10,22,8,30,16]),FC.s,{w:2})+fP(trace(264,[70,70,70,70,70]),FC.r,{w:2})+
+ fT(115,170,'small signal ∝ ionisation',{fs:12})+fT(115,186,'→ dose rate, high fields',{fs:11.5,it:1})+fT(365,170,'same huge pulse every time',{fs:12})+fT(365,186,'→ counts, low-level / contamination',{fs:11.5,it:1}),'Ion chamber versus GM pulses'),
+ 'An ion chamber’s signal size tells you how much ionisation happened; a GM counter only tells you that something happened.');
+
+/* L6 – hierarchy + ICRP timeline */
+addFig('l6-icrp','start',fSvg(480,320,
+ [['🌍 ICRP','recommendations',FC.i],['🌐 IAEA BSS','international standards',FC.s],['⚖️ Cap. 303 (HK) / IRR17 (UK)','law',FC.v],['📘 HA Code of Practice 2011','codes',FC.a],['📋 Local Rules','each department',FC.g]].map((r,i)=>fB(40+i*22,6+i*44,400-i*44,38,r[2],[r[0]+'  ·  '+r[1]],{fs:12.5})).join('')+
+ fA(30,228,470,228)+[[70,'1977','ICRP 26','worker 50 mSv',FC.k],[240,'1990','ICRP 60','worker 20 mSv',FC.a],[410,'2007','ICRP 103','limits same, new W_T',FC.g]].map(t=>'<circle cx="'+t[0]+'" cy="228" r="7" style="fill:'+t[4]+'"/>'+fT(t[0],252,t[1],{b:1,fs:13})+fT(t[0],270,t[2],{fs:13,b:1,c:t[4]})+fT(t[0],288,t[3],{fs:12})).join('')+fT(240,312,'(lens limit cut 150 → 20 mSv in 2011)',{fs:11,it:1}),'Regulatory hierarchy and ICRP timeline'),
+ 'Top: how advice becomes law and local practice. Bottom: limits dropped once with ICRP 60; ICRP 103 did NOT change them.');
+
+/* L6 – exposure situations */
+addFig('l6-sit','start',fSvg(480,150,
+ fB(6,10,148,130,FC.g,['📅 Planned','planned in advance','e.g. X-ray, NM, RT'],{fs:13})+fB(166,10,148,130,FC.a,['🏚️ Existing','already there','e.g. radon in homes'],{fs:13})+fB(326,10,148,130,FC.r,['🚨 Emergency','contingency;','limits may be exceeded','e.g. rescue teams'],{fs:13}),'Three exposure situations ICRP 103'),
+ 'ICRP 103: every exposure is planned, existing or emergency.');
+
+/* L6 – inverse square & TDS */
+const isq=[[1,100],[2,25],[3,11]];
+addFig('l6-ext','start',fSvg(480,200,
+ '<circle cx="40" cy="80" r="12" style="fill:'+FC.r+'"/>'+fT(40,112,'source',{fs:12})+
+ isq.map((d,i)=>{const x=40+d[0]*120;return fP('M'+x+' '+(80-18*d[0])+' Q'+(x+10)+' 80 '+x+' '+(80+18*d[0]),FC.a,{w:2,op:1})+fT(x,150,d[0]+' m',{b:1})+fT(x,170,d[1]+'%',{b:1,fs:16,c:FC.r});}).join('')+
+ fA(56,80,400,80,FC.a,{d:1})+fT(240,195,'double the distance → ¼ of the dose (point source)',{fs:12.5,it:1})+fT(60,30,'dose ∝ 1/d²',{fs:15,b:1,a:'start'}),'Inverse square law'),
+ 'Inverse square law: dose rate ∝ 1/distance². Stepping back is the cheapest protection.');
+
+/* L7 – scatter, leakage & barriers */
+addFig('l7-scatter','start',fSvg(480,270,
+ '<rect x="130" y="16" width="90" height="40" rx="8" style="fill:'+FC.k+';fill-opacity:.25;stroke:'+FC.k+'" stroke-width="1.8"/>'+fT(175,41,'X-ray tube',{fs:12,b:1})+
+ fP('M160 56 L130 170 L220 170 L190 56 Z',FC.a,{f:FC.a,op:.18,w:1.5})+fT(175,110,'primary',{fs:11.5})+
+ '<rect x="80" y="150" width="190" height="24" rx="12" style="fill:'+FC.s+';fill-opacity:.25;stroke:'+FC.s+'" stroke-width="1.8"/>'+fT(175,167,'patient',{fs:12,b:1})+'<rect x="80" y="176" width="190" height="8" style="fill:'+FC.k+';fill-opacity:.4"/>'+
+ fA(115,160,50,120,FC.r,{d:1})+fA(240,160,320,120,FC.r,{d:1})+fA(255,170,330,190,FC.r,{d:1})+fA(100,176,50,214,FC.r,{d:1})+fT(340,112,'scatter',{fs:12,b:1,c:FC.r,a:'start'})+
+ fA(222,30,300,30,FC.v,{d:1})+fT(306,34,'leakage ≤ 1 mGy/h at 1 m',{fs:11.5,a:'start',c:FC.v})+
+ '<rect x="80" y="236" width="190" height="10" style="fill:'+FC.a+';fill-opacity:.7"/>'+fT(175,262,'primary barrier 3 mm Pb',{fs:12,b:1})+
+ '<rect x="18" y="80" width="10" height="150" style="fill:'+FC.g+';fill-opacity:.7"/>'+fT(34,74,'secondary 1.5 mm Pb',{fs:11.5,a:'start'})+
+ fPerson(420,236,1.1,FC.g)+fT(420,262,'staff',{fs:12}),'Scatter, leakage and barriers in an X-ray room'),
+ 'The patient is the main scatter source. The primary barrier faces the beam (3 mm Pb); walls that only see scatter/leakage need 1.5 mm Pb.');
+
+/* L7 – pregnancy rules */
+const dx7=d=>30+d*15;
+addFig('l7-preg','start',fSvg(480,170,
+ fT(240,18,'Menstrual cycle (days from the start of the last period, LMP)',{fs:12.5,b:1})+
+ '<rect x="'+dx7(0)+'" y="40" width="'+(dx7(28)-dx7(0))+'" height="34" rx="6" style="fill:'+FC.k+';fill-opacity:.12;stroke:'+FC.k+'" stroke-width="1.2"/>'+
+ '<rect x="'+dx7(0)+'" y="40" width="'+(dx7(10)-dx7(0))+'" height="34" rx="6" style="fill:'+FC.g+';fill-opacity:.45"/>'+fT((dx7(0)+dx7(10))/2,62,'10-day rule ✅',{fs:12.5,b:1})+
+ fL(dx7(14),34,dx7(14),80,FC.r,{w:2,d:1})+fT(dx7(14),96,'ovulation ≈ day 14',{fs:11.5,c:FC.r})+
+ [0,7,14,21,28].map(d=>fT(dx7(d),116,d+'',{fs:11.5})).join('')+
+ fB(20,128,440,36,FC.s,['28-day rule (used today): LMP within the last 28 days → proceed'],{fs:12.5}),'10-day and 28-day rules'),
+ '10-day rule: only X-ray in the first 10 days (conception unlikely). The 28-day rule has mostly replaced it.');
+
+/* L7 – staff PPE */
+addFig('l7-ppe','start',fSvg(480,260,
+ fPerson(150,210,2.4)+'<rect x="128" y="146" width="44" height="60" rx="8" style="fill:'+FC.v+';fill-opacity:.4;stroke:'+FC.v+'" stroke-width="2"/>'+
+ '<rect x="138" y="136" width="24" height="10" rx="4" style="fill:'+FC.a+';fill-opacity:.85"/>'+'<rect x="134" y="110" width="32" height="7" rx="3" style="fill:'+FC.s+'"/>'+
+ fA(298,40,168,113,FC.s)+fB(300,20,174,40,FC.s,['🥽 Lead glasses'],{fs:12.5})+
+ fA(298,92,164,141,FC.a)+fB(300,72,174,40,FC.a,['🧣 Thyroid collar'],{fs:12.5})+
+ fA(298,148,174,172,FC.v)+fB(300,124,174,48,FC.v,['🦺 Apron 0.35 mm Pb eq','(not for primary beam)'],{fs:12.5})+
+ fB(300,184,174,64,FC.g,['🛡️ Ceiling shield,','table skirt, mobile','screens'],{fs:12.5})+
+ fT(60,40,'✋ hands',{fs:12.5,b:1,c:FC.r})+fT(60,56,'never in',{fs:11.5})+fT(60,70,'the beam',{fs:11.5}),'Staff protective equipment in fluoroscopy'),
+ 'Protect the lens, thyroid and trunk; keep hands out of the primary beam (AEC would raise the output).');
+
+/* L8 – tube current modulation */
+addFig('l8-tcm','start',fSvg(480,230,
+ fA(36,190,470,190)+fA(36,190,36,16)+fT(22,104,'mA',{fs:12,b:1})+fT(452,210,'z (head → feet)',{fs:12,a:'end'})+
+ fL(36,110,460,110,FC.k,{d:1})+fT(462,126,'fixed mA',{fs:11,a:'end',c:FC.k})+
+ fP('M40 140 C70 140 80 50 110 50 C140 50 150 150 190 150 C230 150 240 105 280 105 C320 105 330 40 370 40 C400 40 420 95 460 95',FC.i,{w:3})+
+ fT(110,40,'shoulders ↑',{fs:12,b:1})+fT(190,170,'lungs ↓',{fs:12,b:1})+fT(280,130,'abdomen',{fs:12,b:1})+fT(370,30,'pelvis ↑',{fs:12,b:1})+
+ fT(240,226,'scout = attenuation map; lateral needs more mA than AP',{fs:12,it:1}),'Tube current modulation along the z axis'),
+ 'TCM raises mA where the body is dense and lowers it where it is thin → steady noise, 20–50% less dose than fixed mA.');
+
+/* L8 – DRL histogram */
+const hb=[4,9,15,22,26,24,18,12,8,5,3];
+addFig('l8-drl','start',fSvg(480,225,
+ fA(36,180,470,180)+fA(36,180,36,14)+fT(452,200,'dose (e.g. CTDIvol) →',{fs:12,a:'end'})+fT(24,100,'#',{fs:13,b:1})+
+ hb.map((h,i)=>'<rect x="'+(48+i*36)+'" y="'+(180-h*5.6)+'" width="32" height="'+(h*5.6)+'" rx="3" style="fill:'+(i>=7?FC.r:FC.i)+';fill-opacity:'+(i>=7?.5:.3)+'"/>').join('')+
+ fL(298,20,298,180,FC.a,{w:3})+fT(304,34,'DRL = 75th percentile',{fs:12.5,b:1,a:'start',c:FC.a})+fT(304,52,'of facility median doses',{fs:11.5,a:'start'})+
+ fT(400,78,'above →',{fs:12,b:1,c:FC.r})+fT(400,94,'review &',{fs:12})+fT(400,110,'optimise',{fs:12})+fT(240,218,'Not a limit · not for individual patients',{fs:12,it:1}),'Diagnostic reference level from a dose distribution'),
+ 'Collect typical doses from many hospitals; the 75th percentile becomes the DRL. Sites above it should investigate.');
+
+/* L8 – reconstruction staircase */
+addFig('l8-recon','start',fSvg(480,222,
+ [[['FBP','fast; noisy','at low dose'],FC.k],[['Hybrid IR','FBP + iterative','denoising'],FC.s],[['MBIR','models beam,','patient, detector'],FC.i],[['Deep learning','trained','networks'],FC.g]].map((r,i)=>fB(8+i*118,120-i*30,110,60+i*30,r[1],r[0],{fs:12.5})).join('')+
+ fA(20,212,460,212,FC.r)+fT(240,202,'same image quality at lower and lower dose',{fs:12,b:1,c:FC.r})+fT(240,22,'Newer reconstruction → bigger dose cut (but “waxy” texture)',{fs:12.5,b:1}),'CT reconstruction generations'),
+ 'FBP → hybrid IR → model-based IR → deep-learning reconstruction: each step allows a lower dose for the same noise.');
+
+/* L9 – hot lab layout */
+addFig('l9-design','start',fSvg(480,230,
+ '<rect x="10" y="10" width="460" height="180" rx="8" style="fill:none;stroke:var(--dg-stroke)" stroke-width="2.5"/>'+
+ fB(20,20,120,70,FC.g,['🚪 Entry','wash hands,','monitor'],{fs:12.5})+fB(160,20,140,70,FC.a,['🧪 Dispensing','bench + lead','absorbent paper'],{fs:12.5})+fB(320,20,140,70,FC.r,['💨 Fume hood','most','contaminated'],{fs:12.5})+
+ fB(160,110,140,70,FC.v,['🔒 Store','locked, shielded','< 2 µSv/h at 1 m'],{fs:12.5})+fB(320,110,140,70,FC.s,['🚰 Special sink','hands-free taps'],{fs:12.5})+
+ fA(60,150,140,150,FC.s,{w:3})+fA(140,150,150,150,FC.s,{w:3})+fT(80,135,'airflow',{fs:12,b:1,c:FC.s})+fT(80,175,'clean → dirty',{fs:12,c:FC.s})+
+ fT(240,210,'Lab at negative pressure · floor curved up walls, sealed, washable · no recirculation',{fs:11.5,it:1}),'Nuclear medicine hot lab layout'),
+ 'Air flows from clean areas toward the most contaminated (fume hood); every surface is smooth, sealed and washable.');
+
+/* L10 – mammography target/filter */
+addFig('l10-mammo','start',fSvg(480,210,
+ fA(20,26,460,26,FC.r,{w:2.4})+fT(240,18,'thicker / denser breast → harder (higher-energy) beam',{fs:12,b:1})+
+ [['Mo / Mo','17–20 keV','small–average',FC.p],['Rh / Rh','20–23 keV','≥ 6 cm, dense',FC.a],['W / Rh','broader','digital, DBT',FC.s],['W / Ag','broader','thicker breasts',FC.v]].map((r,i)=>fB(8+i*118,40,110,90,r[3],[r[0],r[1],r[2]],{fs:13})).join('')+
+ fT(240,156,'target / filter  ·  Be window lets soft X-rays out',{fs:12})+fB(40,166,400,38,FC.g,['MGD < 3 mGy / view (< 2 mGy well-calibrated) · CC + MLO'],{fs:12.5}),'Mammography target and filter choices'),
+ 'Mo/Mo gives the softest beam for small breasts; Rh and W targets/filters harden the beam for thicker, denser breasts.');
+
+/* L10 – missile effect */
+addFig('l10-hazard','start',fSvg(480,210,
+ fC(400,95,72,FC.i,{op:.1})+fC(400,95,40,FC.i,{op:.25})+fT(400,90,'MRI',{b:1,fs:15})+fT(400,108,'bore',{fs:12})+
+ '<rect x="20" y="85" width="40" height="44" rx="6" style="fill:'+FC.k+';fill-opacity:.35;stroke:'+FC.k+'" stroke-width="1.8"/>'+fT(40,148,'O₂ tank,',{fs:11.5})+fT(40,162,'scissors…',{fs:11.5})+
+ fA(64,107,130,107,FC.r,{w:1.5})+fA(140,107,220,107,FC.r,{w:3})+fA(230,107,352,107,FC.r,{w:5})+fT(190,80,'pull rises sharply',{fs:12.5,b:1,c:FC.r})+fT(190,96,'nearer the magnet',{fs:12,c:FC.r})+
+ fT(190,150,'🚀 missile effect',{fs:14,b:1})+fT(190,192,'Screen everyone: implants (pacemakers, clips, cochlear…)',{fs:12,it:1}),'MRI missile effect'),
+ 'Any ferromagnetic object accelerates toward the bore – the force grows steeply as it gets closer.');
+
+/* L11 – maze & door */
+addFig('l11-n','start',fSvg(480,240,
+ fP('M60 230 H310 V10 H10 V196',FC.k,{w:16})+fP('M10 170 H250',FC.k,{w:14})+
+ '<rect x="2" y="198" width="16" height="32" rx="3" style="fill:'+FC.a+'"/>'+fT(26,190,'door',{fs:11.5,b:1,a:'start'})+
+ fC(150,90,26,FC.r,{op:.3})+fT(150,95,'linac',{fs:12,b:1})+fP('M168 108 C230 130 284 150 280 196 L90 204 L24 212',FC.s,{w:2.2,d:1})+
+ fT(160,196,'maze',{fs:12.5,b:1})+fT(150,145,'treatment room',{fs:11.5,it:1})+
+ fB(326,14,148,82,FC.s,['n → thermal','by scattering','down the maze'],{fs:12.5})+fB(326,106,148,96,FC.a,['🚪 Door layers','borated poly (n)','+ steel/lead','(capture γ ≤ 8 MeV)'],{fs:12})+
+ fT(400,226,'beams > 10 MeV',{fs:12,b:1}),'Linac bunker maze and door'),
+ 'Photoneutrons (>10 MeV beams) lose energy bouncing down the maze; the door needs polyethylene for neutrons plus steel/lead for capture γ.');
+
+/* L11 – RT modalities */
+addFig('l11-mod','start',fSvg(480,170,
+ fB(6,8,148,150,FC.i,['📡 Teletherapy','“long distance”','beam from outside','e.g. linac 4–25 MV'],{fs:12.5})+
+ fB(166,8,148,150,FC.a,['💊 Brachytherapy','“short distance”','sealed source in /','next to tumour','e.g. HDR Ir-192'],{fs:12.5})+
+ fB(326,8,148,150,FC.g,['🥤 Internal','unsealed source','swallowed / injected','e.g. oral I-131'],{fs:12.5}),'Radiotherapy modalities'),
+ 'Three ways to deliver radiotherapy: from a distance, from a sealed source placed close by, or by giving the patient an unsealed radionuclide.');
+
+/* inject */
+(function(){FIGS.forEach(F=>{const m=MODULES.find(m=>m.secs.some(s=>s.id===F.sec));if(!m)return;const s=m.secs.find(s=>s.id===F.sec);const html=fig(F.svg,F.cap?'🖼️ '+F.cap:'');
+ if(F.pos==='start')s.h=html+s.h;else if(F.pos==='end')s.h=s.h+html;else if(F.pos.after){const i=s.h.indexOf(F.pos.after);if(i<0){s.h=html+s.h;return;}const j=i+F.pos.after.length;s.h=s.h.slice(0,j)+html+s.h.slice(j);}});})();
 
 /* ================= SLIDE DETAILS added after a slide-by-slide audit against the lecture PDFs ================= */
 (function(){const X={
