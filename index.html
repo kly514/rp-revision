@@ -280,6 +280,21 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 #fs-pop .fs-pre{display:flex;gap:.35rem;margin-top:.5rem}#fs-pop .fs-pre button{flex:1;font-size:13px;min-width:0}
 #fs-pop .fs-pre button.on{border-color:var(--accent);color:var(--accent)}
 #fs-btn{font-weight:800;font-size:15px;letter-spacing:-.02em}
+#ab-tip{position:fixed;z-index:90;display:none;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--page);border-radius:.9rem;padding:.6rem .8rem .55rem;box-shadow:0 12px 32px rgba(15,23,42,.35);font-size:15px;line-height:1.4}
+#ab-tip.open{display:block;animation:abIn .14s ease-out}
+@keyframes abIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#ab-tip .ab-k{font-weight:900;font-size:1.05em;letter-spacing:.01em}
+#ab-tip .ab-v{margin-top:.15rem}
+#ab-tip .ab-all{margin-top:.45rem;background:none;border:0;color:inherit;opacity:.75;font-size:13px;font-weight:700;padding:.2rem 0;cursor:pointer;min-height:32px}
+#ab-list{position:fixed;inset:0;z-index:95;display:none;background:rgba(15,23,42,.45);padding:calc(1rem + env(safe-area-inset-top)) 1rem 1rem}
+#ab-list.open{display:flex;justify-content:center;align-items:flex-start}
+#ab-list .ab-box{background:var(--card);color:var(--ink);border-radius:1rem;width:min(560px,100%);max-height:calc(100dvh - 2rem);display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,.3);overflow:hidden;font-size:15px}
+#ab-list .ab-head{display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem}
+#ab-list input{margin:0 .9rem .6rem;padding:.65rem .8rem;border-radius:.7rem;border:1px solid var(--border);background:var(--page);color:var(--ink);font-size:16px}
+#ab-list .ab-rows{overflow:auto;padding:0 .9rem .9rem;-webkit-overflow-scrolling:touch}
+#ab-list .ab-row{display:flex;gap:.7rem;padding:.45rem 0;border-top:1px solid var(--border)}
+#ab-list .ab-row b{min-width:5.2em;color:var(--accent)}
+#fs-pop .ab-open{width:100%;margin-top:.6rem;font-size:14px}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -359,7 +374,7 @@ button,a,.q-opt,.tab,.chip{touch-action:manipulation}
   <main id="main"></main>
 </div>
 <div id="hl-bar"></div>
-<div id="fs-pop" role="dialog" aria-label="Text size"><div style="font-weight:800;margin-bottom:.4rem">🔠 Text size</div><div class="fs-row"><button data-fs="-">A−</button><input type="range" id="fs-range" min="80" max="150" step="5" aria-label="Text size"><button data-fs="+">A+</button><span class="fs-val" id="fs-val"></span></div><div class="fs-pre"><button data-fsp="90">Small</button><button data-fsp="100">Default</button><button data-fsp="115">Large</button><button data-fsp="130">XL</button></div></div>
+<div id="fs-pop" role="dialog" aria-label="Text size"><div style="font-weight:800;margin-bottom:.4rem">🔠 Text size</div><div class="fs-row"><button data-fs="-">A−</button><input type="range" id="fs-range" min="80" max="150" step="5" aria-label="Text size"><button data-fs="+">A+</button><span class="fs-val" id="fs-val"></span></div><div class="fs-pre"><button data-fsp="90">Small</button><button data-fsp="100">Default</button><button data-fsp="115">Large</button><button data-fsp="130">XL</button></div><button class="ab-open" data-abopen>🔤 Abbreviation list (or hold any abbreviation)</button></div>
 <div id="toast"></div>
 <script>
 /* ================= CONTENT HELPERS ================= */
@@ -2700,6 +2715,132 @@ const ESS_WEAK=["a02", "a03", "a05", "a07", "a08", "a09", "a11", "a13", "a14", "
    return '<li id="fact-'+q.id+'">'+st(q.q)+(roman?'':' → <b>'+q.o[q.a]+'</b>')+'<div class="ess-x">💡 '+q.x+'</div></li>';}).join('')+'</ul>';
   s.h+=h+'</div>';}));})();
 
+/* ================= HOLD-TO-EXPLAIN ABBREVIATIONS ================= */
+const ABBR={
+/* organisations & bodies */
+ICRP:'International Commission on Radiological Protection',ICRU:'International Commission on Radiation Units and Measurements',IAEA:'International Atomic Energy Agency',
+UNSCEAR:'United Nations Scientific Committee on the Effects of Atomic Radiation',NCRP:'National Council on Radiation Protection and Measurements (USA)',
+NRPB:'National Radiological Protection Board (UK; later part of the HPA / PHE)',BEIR:'Biological Effects of Ionizing Radiation (US National Academies committee & reports)',
+NHMRC:'National Health and Medical Research Council (Australia)',ARL:'Australian Radiation Laboratory (forerunner of ARPANSA)',ARPANSA:'Australian Radiation Protection and Nuclear Safety Agency',
+ICNIRP:'International Commission on Non-Ionizing Radiation Protection',IRPA:'International Radiation Protection Association',SRP:'Society for Radiological Protection (UK)',
+MSRP:'Member of the Society for Radiological Protection',FSRP:'Fellow of the Society for Radiological Protection',AURPO:'Association of University Radiation Protection Officers',
+IPEM:'Institute of Physics and Engineering in Medicine',MIPEM:'Member of the Institute of Physics and Engineering in Medicine',FIPEM:'Fellow of the Institute of Physics and Engineering in Medicine',
+WHO:'World Health Organization',UNEP:'United Nations Environment Programme',WMO:'World Meteorological Organization',ILO:'International Labour Organization',UN:'United Nations',
+IEC:'International Electrotechnical Commission',ISO:'International Organization for Standardization',FDA:'Food and Drug Administration (USA)',
+AAPM:'American Association of Physicists in Medicine',ACR:'American College of Radiology',ACS:'American Cancer Society · in Philips CT “DoseRight ACS” = Automatic Current Selection',
+AMA:'American Medical Association',BMUS:'British Medical Ultrasound Society',CDC:'Centers for Disease Control and Prevention (USA)',ORNL:'Oak Ridge National Laboratory (USA)',
+HSE:'Health and Safety Executive (UK regulator)',EA:'Environment Agency (UK)',DH:'Department of Health',DETR:'Department of the Environment, Transport and the Regions (UK)',
+MHRA:'Medicines and Healthcare products Regulatory Agency (UK)',DGSA:'Dangerous Goods Safety Adviser',COMARE:'Committee on Medical Aspects of Radiation in the Environment (UK)',
+ARSAC:'Administration of Radioactive Substances Advisory Committee (UK)',PHE:'Public Health England',HPA:'Health Protection Agency (UK)',
+IRR17:'Ionising Radiations Regulations 2017 (UK)',IRR:'Ionising Radiations Regulations (UK)',ME:'Medical Exposure – as in IR(ME)R, the Ionising Radiation (Medical Exposure) Regulations',
+EPR2010:'Environmental Permitting Regulations 2010 (UK)',ACoP:'Approved Code of Practice',CoP:'Code of Practice',COP:'Code of Practice',BSS:'Basic Safety Standards (IAEA)',GSR:'General Safety Requirements (IAEA series, e.g. GSR Part 3 = the BSS)',
+CPD:'Continuing Professional Development',
+/* Hong Kong */
+HK:'Hong Kong',HA:'Hospital Authority (Hong Kong)',HKU:'The University of Hong Kong',PolyU:'The Hong Kong Polytechnic University',
+RHD:'Radiation Health Division, Department of Health (HK)',RHU:'Radiation Health Unit (HK; former name of the RHD)',EPD:'Environmental Protection Department (HK) · in dosimetry also Electronic Personal Dosimeter',
+LLRWSF:'Low Level Radioactive Waste Storage Facility (Siu A Chau, HK)',DBCP:'Daya Bay Contingency Plan',NPP:'Nuclear Power Plant',EPZ:'Emergency Planning Zone',
+HSO:'Health and Safety Office / Officer',RPA:'Radiation Protection Adviser',RPS:'Radiation Protection Supervisor',RPO:'Radiation Protection Officer',IA:'Irradiating Apparatus (licence under Cap. 303)',
+QMH:'Queen Mary Hospital',QEH:'Queen Elizabeth Hospital',TMH:'Tuen Mun Hospital',PYNEH:'Pamela Youde Nethersole Eastern Hospital',PMH:'Princess Margaret Hospital',PWH:'Prince of Wales Hospital',
+TEPCO:'Tokyo Electric Power Company (Fukushima operator)',ALPS:'Advanced Liquid Processing System (treats Fukushima water)',KI:'Potassium iodide (blocks thyroid uptake of radio-iodine)',
+/* principles & biology */
+ALARA:'As Low As Reasonably Achievable',ALARP:'As Low As Reasonably Practicable',LNT:'Linear No-Threshold (dose–risk model)',BERT:'Background Equivalent Radiation Time',
+LET:'Linear Energy Transfer (energy deposited per unit track length, keV/µm)',RBE:'Relative Biological Effectiveness',DNA:'Deoxyribonucleic acid',
+DSB:'Double-Strand Break (of DNA)',SSB:'Single-Strand Break (of DNA)',RS:'Radiosensitivity',ARS:'Acute Radiation Syndrome',LSS:'Life Span Study (atomic-bomb survivors)',
+LD:'Lethal Dose',LD50:'Lethal Dose 50 – dose that kills 50% of an exposed population (LD 50/30 = within 30 days)',LAR:'Lifetime Attributable Risk',
+CNS:'Central Nervous System',GI:'Gastrointestinal',GIT:'Gastrointestinal Tract',CSF:'Cerebrospinal Fluid',CRI:'Cutaneous Radiation Injury',ALI:'Annual Limit on Intake',
+GDL:'Generalised Derived Limit',GDC:'Generalised Derived Constraint',MIRD:'Medical Internal Radiation Dose (committee & dosimetry method)',
+KERMA:'Kinetic Energy Released per unit MAss',KE:'Kinetic Energy',SI:'International System of Units (Système International)',
+PE:'Photoelectric effect',PP:'Pair Production',EM:'Electromagnetic',
+/* detectors & materials */
+TLD:'Thermoluminescent Dosimeter',GM:'Geiger–Müller (counter / tube)',PMT:'Photomultiplier Tube',FWHM:'Full Width at Half Maximum (energy resolution of a detector)',
+IC:'Ionization Chamber · in electronics Integrated Circuit',QA:'Quality Assurance',QC:'Quality Control',PPE:'Personal Protective Equipment',
+NaI:'Sodium iodide (scintillator crystal)',LiF:'Lithium fluoride (TLD material)',CsI:'Caesium iodide (scintillator)',BGO:'Bismuth germanate (PET scintillator)',
+HPGe:'High-Purity Germanium (detector)',CdTe:'Cadmium telluride (semiconductor detector)',ZnS:'Zinc sulphide (scintillator)',CaF:'Calcium fluoride (CaF₂ – TLD material)',
+CaSO:'Calcium sulphate (CaSO₄ – TLD material)',PMMA:'Polymethyl methacrylate (Perspex / acrylic)',Pb:'Lead',Al:'Aluminium',Mo:'Molybdenum',Rh:'Rhodium',Ag:'Silver',
+RANDO:'RANDO phantom – anthropomorphic slices holding TLDs',
+/* shielding */
+HVL:'Half-Value Layer – thickness that halves the beam intensity',TVL:'Tenth-Value Layer – thickness that cuts the beam to one-tenth',TVLe:'Equilibrium Tenth-Value Layer',
+WUT:'Workload × Use factor × occupancy factor (T) – in B = Pd²/WUT',CAX:'Central Axis (of the beam)',
+/* radiography / fluoroscopy */
+AP:'Anteroposterior (projection)',PA:'Posteroanterior (projection) · on sunscreen “PA+” = Protection grade of UVA',LAT:'Lateral (projection)',CXR:'Chest X-Ray',
+DR:'Digital Radiography',CR:'Computed Radiography',FPD:'Flat-Panel Detector',II:'Image Intensifier (fluoroscopy) · or Roman numeral 2',
+DAP:'Dose–Area Product',KAP:'Kerma–Area Product',ESD:'Entrance Surface (Skin) Dose',FFD:'Focus–Film Distance',SID:'Source–Image Distance',
+OID:'Object–Image Distance',SSD:'Source–Skin Distance',LIH:'Last Image Hold',AEC:'Automatic Exposure Control',LMP:'Last Menstrual Period',hCG:'human Chorionic Gonadotropin (pregnancy test hormone)',
+PTA:'Percutaneous Transluminal Angioplasty',PTC:'Percutaneous Transhepatic Cholangiography',PTHC:'Percutaneous Transhepatic Cholangiography',
+ERCP:'Endoscopic Retrograde Cholangiopancreatography',HSG:'Hysterosalpingography',
+DBT:'Digital Breast Tomosynthesis',MGD:'Mean Glandular Dose',CC:'Craniocaudal (mammography view)',MLO:'Mediolateral Oblique (mammography view)',
+PCXMC:'PC program for X-ray Monte Carlo (patient dose software)',
+/* CT */
+CT:'Computed Tomography',HRCT:'High-Resolution CT',CTDI:'CT Dose Index',CTDIvol:'Volume CT Dose Index (CTDIw ÷ pitch)',CTDIw:'Weighted CT Dose Index (⅓ centre + ⅔ periphery)',
+CTDI100:'CT Dose Index measured over a 100 mm chamber',DLP:'Dose–Length Product (CTDIvol × scan length)',SSDE:'Size-Specific Dose Estimate',MSAD:'Multiple Scan Average Dose',
+DRL:'Diagnostic Reference Level',PiDRL:'Paediatric Diagnostic Reference Levels (European guidelines)',TCM:'Tube Current Modulation',ODM:'Organ Dose Modulation',
+DOM:'Dose Modulation (Philips)',ZDOM:'z-axis Dose Modulation (Philips)',DDOM:'angular (D-) Dose Modulation (Philips)',
+IR:'Iterative Reconstruction · also Interventional Radiology',MBIR:'Model-Based Iterative Reconstruction',FBP:'Filtered Back Projection',DLR:'Deep-Learning Reconstruction',
+ASIR:'Adaptive Statistical Iterative Reconstruction (GE)',SAFIRE:'Sinogram-Affirmed Iterative Reconstruction (Siemens)',ADMIRE:'Advanced Modeled Iterative Reconstruction (Siemens)',
+AIDR:'Adaptive Iterative Dose Reduction (Canon)',IMR:'Iterative Model Reconstruction (Philips)',FIRST:'Forward-projected model-based Iterative Reconstruction SoluTion (Canon) · otherwise just “first”',
+FOV:'Field of View',CNR:'Contrast-to-Noise Ratio',SNR:'Signal-to-Noise Ratio',SD:'Standard Deviation (CT image noise)',IQ:'Image Quality',
+ImPACT:'Imaging Performance Assessment of CT scanners (CT dose software group)',
+/* nuclear medicine */
+NM:'Nuclear Medicine',PET:'Positron Emission Tomography',SPECT:'Single-Photon Emission Computed Tomography',FDG:'Fluorodeoxyglucose (¹⁸F-FDG)',MPI:'Myocardial Perfusion Imaging',
+MDP:'Methylene Diphosphonate (bone agent)',MAA:'Macroaggregated Albumin (lung perfusion agent)',HIDA:'Hepatobiliary Iminodiacetic Acid',MIBI:'Methoxyisobutylisonitrile (sestamibi)',
+DTPA:'Diethylenetriaminepentaacetic acid (renal / GFR agent)',MAG3:'Mercaptoacetyltriglycine (renal agent)',HMPAO:'Hexamethylpropyleneamine oxime (brain perfusion agent)',
+MIBG:'Metaiodobenzylguanidine',PiB:'Pittsburgh compound B (amyloid PET tracer)',GFR:'Glomerular Filtration Rate',
+/* MRI, ultrasound, non-ionizing */
+MRI:'Magnetic Resonance Imaging',MR:'Magnetic Resonance',MRA:'Magnetic Resonance Angiography',RF:'Radiofrequency',SAR:'Specific Absorption Rate (W/kg)',
+US:'Ultrasound · or United States',TI:'Thermal Index',TIS:'Thermal Index – Soft tissue',TIB:'Thermal Index – Bone',TIC:'Thermal Index – Cranial bone',MI:'Mechanical Index',
+ISPTA:'Spatial-Peak Temporal-Average Intensity',HIFU:'High-Intensity Focused Ultrasound',ECG:'Electrocardiogram',BP:'Blood Pressure',
+NIR:'Non-Ionizing Radiation',ELF:'Extremely Low Frequency',EMF:'Electromagnetic Field',UV:'Ultraviolet',UVA:'Ultraviolet A (315–400 nm)',UVB:'Ultraviolet B (280–315 nm)',
+UVC:'Ultraviolet C (100–280 nm)',UVI:'UV Index',SPF:'Sun Protection Factor',LASER:'Light Amplification by Stimulated Emission of Radiation',LED:'Light-Emitting Diode',
+/* radiotherapy */
+RT:'Radiotherapy',MV:'Megavoltage (million volts)',HDR:'High Dose Rate (brachytherapy)',LINAC:'Linear Accelerator',Linac:'Linear Accelerator',
+/* general */
+RP:'Radiation Protection',MCQ:'Multiple-Choice Question',CCTV:'Closed-Circuit Television',CEO:'Chief Executive Officer',USSR:'Union of Soviet Socialist Republics (Soviet Union)',
+USA:'United States of America',UK:'United Kingdom',TNT:'Trinitrotoluene (explosive yield unit)',TB:'Tuberculosis',AJR:'American Journal of Roentgenology',NYT:'The New York Times',BBC:'British Broadcasting Corporation',
+/* units */
+Gy:'Gray – absorbed dose (J/kg)',mGy:'milligray',cGy:'centigray',nGy:'nanogray',µGy:'microgray',Sv:'Sievert – equivalent / effective dose',mSv:'millisievert',µSv:'microsievert',
+Bq:'Becquerel – activity (1 decay per second)',MBq:'Megabecquerel (10⁶ Bq)',GBq:'Gigabecquerel (10⁹ Bq)',Ci:'Curie (3.7 × 10¹⁰ Bq)',mCi:'millicurie (37 MBq)',
+eV:'electronvolt',keV:'kilo-electronvolt',MeV:'mega-electronvolt',kVp:'kilovoltage peak (tube voltage)',kV:'kilovolt',mA:'milliampere (tube current)',mAs:'milliampere-seconds (tube current × time)',
+MHz:'megahertz',GHz:'gigahertz',mT:'millitesla'
+};
+function abLook(w){if(!w)return null;if(Object.prototype.hasOwnProperty.call(ABBR,w))return [w,ABBR[w]];const s=w.replace(/s$/,'');if(s!==w&&s.length>1&&Object.prototype.hasOwnProperty.call(ABBR,s))return [s,ABBR[s]];return null;}
+const AB_CH=/[A-Za-z0-9µ]/;
+function abWordAt(x,y){let n,o;
+ if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;n=r.startContainer;o=r.startOffset;}
+ else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;n=p.offsetNode;o=p.offset;}
+ if(!n||n.nodeType!==3)return null;if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#ab-tip,#ab-list,textarea,input'))return null;
+ const t=n.data;let s=o,e=o;while(s>0&&AB_CH.test(t[s-1]))s--;while(e<t.length&&AB_CH.test(t[e]))e++;if(s===e)return null;
+ const rg=document.createRange();rg.setStart(n,s);rg.setEnd(n,e);const rs=[...rg.getClientRects()];const hit=rs.find(r=>x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6);if(!hit)return null;
+ return {w:t.slice(s,e),rect:hit};}
+function abHide(){const p=document.getElementById('ab-tip');if(p)p.classList.remove('open');}
+function abShow(k,v,rect){let p=document.getElementById('ab-tip');if(!p){p=document.createElement('div');p.id='ab-tip';p.setAttribute('role','tooltip');document.body.appendChild(p);
+  p.addEventListener('click',e=>{if(e.target.closest('[data-aball]')){abHide();abList(p.dataset.k||'');}});}
+ p.dataset.k=k;p.innerHTML='<div class="ab-k">'+k+'</div><div class="ab-v">'+v+'</div><button class="ab-all" data-aball>🔤 All abbreviations →</button>';p.classList.add('open');
+ const W=document.documentElement.clientWidth,H=window.innerHeight,pw=p.offsetWidth,ph=p.offsetHeight;
+ let left=Math.min(Math.max(8,rect.left+rect.width/2-pw/2),W-pw-8);
+ const touch=matchMedia('(pointer:coarse)').matches;let top=rect.top-ph-12; /* above the word (the highlight bar sits below on touch) */
+ if(top<60||(!touch&&false))top=rect.bottom+12;if(top+ph>H-8)top=Math.max(8,H-ph-8);
+ p.style.left=left+'px';p.style.top=top+'px';}
+function abList(q){let m=document.getElementById('ab-list');if(!m){m=document.createElement('div');m.id='ab-list';m.innerHTML='<div class="ab-box" role="dialog" aria-label="Abbreviations"><div class="ab-head"><b>🔤 Abbreviations</b><button class="icon-btn sm" data-abx title="Close">✕</button></div><input type="search" id="ab-q" placeholder="Type an abbreviation or word…" autocomplete="off"><div class="ab-rows"></div></div>';document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-abx]'))m.classList.remove('open');});
+  m.querySelector('#ab-q').addEventListener('input',e=>abFill(e.target.value));}
+ m.classList.add('open');const i=m.querySelector('#ab-q');i.value=q||'';abFill(i.value);if(!q)setTimeout(()=>i.focus(),50);}
+function abFill(q){const m=document.getElementById('ab-list');q=(q||'').trim().toLowerCase();const keys=Object.keys(ABBR).filter(k=>k!=='Linac').sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+ const rows=keys.filter(k=>!q||k.toLowerCase().includes(q)||ABBR[k].toLowerCase().includes(q)).sort((a,b)=>(b.toLowerCase()===q)-(a.toLowerCase()===q));
+ m.querySelector('.ab-rows').innerHTML=rows.length?rows.map(k=>'<div class="ab-row"><b>'+k+'</b><span>'+ABBR[k]+'</span></div>').join(''):'<p class="muted" style="padding:.6rem">No match.</p>';}
+/* long-press (touch, pen or mouse) on any word → its meaning */
+let abTm=null,abX=0,abY=0,abFired=0;
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest&&e.target.closest('#ab-tip,#ab-list'))return;abHide();clearTimeout(abTm);abX=e.clientX;abY=e.clientY;const x=e.clientX,y=e.clientY;
+ abTm=setTimeout(()=>{const r=abWordAt(x,y);if(!r)return;const m=abLook(r.w);if(!m)return;abFired=Date.now();abShow(m[0],m[1],r.rect);try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}},450);},true);
+document.addEventListener('pointermove',e=>{if(abTm&&Math.hypot(e.clientX-abX,e.clientY-abY)>10){clearTimeout(abTm);abTm=null;}},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(abTm);abTm=null;},true));
+/* the release after a hold must not also press the button underneath (e.g. a quiz option) */
+document.addEventListener('click',e=>{if(abFired&&Date.now()-abFired<900&&!(e.target.closest&&e.target.closest('#ab-tip,#ab-list'))){e.preventDefault();e.stopPropagation();abFired=0;}},true);
+document.addEventListener('contextmenu',e=>{if(abFired&&Date.now()-abFired<1500)e.preventDefault();},true);
+/* iPhone/iPad: a long-press selects the word natively → show its meaning too */
+let abSelT=null;document.addEventListener('selectionchange',()=>{clearTimeout(abSelT);abSelT=setTimeout(()=>{const sel=window.getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return;const t=sel.toString().trim();if(!/^[A-Za-z0-9µ]{2,12}$/.test(t))return;const m=abLook(t);if(!m)return;const r=sel.getRangeAt(0).getBoundingClientRect();if(!r.width&&!r.height)return;abShow(m[0],m[1],r);},320);});
+window.addEventListener('scroll',()=>{if(!abFired||Date.now()-abFired>400)abHide();},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){abHide();const m=document.getElementById('ab-list');if(m)m.classList.remove('open');}});
+
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
 const freshState=()=>({v:1,theme:null,ef:false,done:{},bm:{},hl:[],q:{},hist:[],sideMin:false,collapsed:{},lastView:'dash',ppMode:false,pp:{},ppAns:{},ppTab:'ov'});
@@ -2727,6 +2868,7 @@ $$('[data-fs]').forEach(b=>b.onclick=()=>setFS((+S.fs||100)+(b.dataset.fs==='+'?
 $$('[data-fsp]').forEach(b=>b.onclick=()=>setFS(+b.dataset.fsp));
 document.addEventListener('click',e=>{const p=$('#fs-pop');if(p.classList.contains('open')&&!e.target.closest('#fs-pop,#fs-btn'))p.classList.remove('open');});
 applyFS();
+$$('[data-abopen]').forEach(b=>b.onclick=()=>{$('#fs-pop').classList.remove('open');abList('');});
 $('#theme-btn').onclick=()=>{S.theme=isDark()?'light':'dark';applyTheme();save();toast(S.theme==='dark'?'🌙 Dark mode':'☀️ Light mode');};
 $('#ef-btn').onclick=()=>{S.ef=!S.ef;applyEF();save();toast(S.ef?'🎯 Exam Focus ON → only high-yield sections shown':'📖 Full notes shown');};
 $('#side-min-btn').onclick=()=>{S.sideMin=!S.sideMin;applySide();save();};
@@ -2958,6 +3100,5 @@ if(!['dash','quiz','weak','notes','pp'].includes(S.lastView)&&!modById(S.lastVie
 if(S.lastView==='quiz')S.lastView='dash';
 render();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-</body>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body>
 </html>
