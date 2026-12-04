@@ -322,6 +322,15 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tut-badge,:root:not([data-theme="light"]) .tut-tag{color:#93c5fd}}
 @media (max-width:600px){.sec-h h3{flex-basis:100%}.sec-h .sec-tools{margin-left:auto}}
 .tbl-explain{margin:-.4rem 0 1.1rem;padding:.6rem .8rem;border-radius:.8rem;background:var(--soft);border-left:4px solid var(--accent);font-size:.93em;line-height:1.55}
+.pr-chip{display:inline-block;letter-spacing:-.05em;font-size:.85em;white-space:nowrap;color:#f59e0b}.pr-off{color:var(--border)}
+.pr-chip.pr-nav{font-size:.62rem;margin-left:auto;margin-right:.3rem}
+.pr-scale{margin:.3rem 0 .8rem;line-height:1.9;font-size:.9em}
+.pr-rank{display:grid;grid-template-columns:1.7rem 1fr;align-items:center;gap:.15rem .5rem;padding:.5rem 0;border-top:1px solid var(--border)}.pr-rank>:not(.pr-n){grid-column:2}.pr-rank .pr-n{grid-row:1/span 3;align-self:start}.pr-rank a{font-weight:700;color:var(--ink);text-decoration:none}
+.pr-n{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:99px;background:var(--soft);font-size:.8em}
+.pr-step{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--border)}.pr-step.pr-done .pr-t{text-decoration:line-through;opacity:.6}
+.pr-tick{font-size:1.3rem;background:none;border:0;cursor:pointer;padding:0;line-height:1}.pr-t{font-weight:700}
+.pr-btns{display:flex;flex-direction:row;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}.pr-btns>*{width:auto!important}
+.pr-banner{margin:-.2rem 0 .7rem;font-size:.9em}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -3372,6 +3381,38 @@ function decorTbl(main){$$('.sec[data-sec]',main).forEach(sec=>{if(sec.dataset.t
   let a=t.closest('.tbl-wrap')||t;const n=a.nextElementSibling;if(n&&n.classList.contains('sm-t')&&n.classList.contains('muted'))a=n;
   a.insertAdjacentHTML('afterend','<div class="tbl-explain"><b>💬 In plain words:</b> '+x+'</div>');});});}
 
+/* ================= EXAM PRIORITY – importance scale per lecture + tonight's plan ================= */
+const PRIO_FOCUS={l1:'HK framework & Cap.303 basics, RP principles, Daya Bay/EPZ, dose limits quiz facts',l2:'Deterministic vs stochastic, RS law, ARS doses, antenatal windows, LSS',l3:'Dose quantity chain, W_R/W_T, unit conversions, BERT, α/β/γ/n shielding',l4:'Radon, K-40/Po-210, LET/RBE/overkill, NIR, UV index, laser classes',l5:'6 gas-detector regions, ion chamber vs GM, scintillators, TLD, DAP',l6:'ICRP 26/60/103, dose limits, controlled/supervised areas, worker groups',l7:'Scatter & barriers, filtration, kVp/mAs/grids, fluoro (II, timer, 6 ft), skin thresholds, PPE, 10/28-day rule',l8:'CTDIw → CTDIvol → DLP → E = k × DLP, kVp/mA/pitch effects, TCM, iterative recon',l9:'NM doses, apron HVL (Tc vs F-18), weighted activity & lab category, I-131 rules, pregnancy',l10:'Mammo target/filter, MRI zones & labels, SAR/temperature, MI/TI',l11:'B = Pd²/WUT, P/U/T values, neutrons & maze/door, shielding materials, HDR'};
+const PRIO_PLAN=[['l3','16:45'],['l7','17:30'],['_dinner','18:15'],['l9','18:45'],['l8','19:30'],['l11','20:05'],['l5','20:45'],['l4','21:20'],['l10','21:50'],['l6','22:05'],['_hub','22:20'],['_mock','22:50'],['_sleep','23:30'],['_morning','Exam morning']];
+function prioData(m){const ids=m.secs.map(s=>s.id);const hot=ids.filter(i=>PP_TAGS[i]&&PP_TAGS[i].hot).length;const saq=ppAll().filter(q=>q.l===m.id).length;
+ const mcq=QB.filter(q=>q.l===m.id&&q.set!=='bank'&&q.set!=='tut'&&!/^m[cx]/.test(q.id)).length;const tut=QB.filter(q=>q.l===m.id&&q.set==='tut').length;
+ const score=saq+mcq+2*hot;const st=score>=45?5:score>=28?4:score>=20?3:score>=13?2:1;return {hot,saq,mcq,tut,score,st};}
+const PRIO_LBL={5:'Must-know',4:'High',3:'Medium',2:'Lower',1:'Low'};
+function prioStars(st){return '★★★★★'.slice(0,st)+'<span class="pr-off">'+'★★★★★'.slice(st)+'</span>';}
+function prioChip(m){const d=prioData(m);return '<span class="pr-chip pr-'+d.st+'" title="Exam importance: '+PRIO_LBL[d.st]+'">'+prioStars(d.st)+'</span>';}
+function viewPrio(){const done=S.prioDone||{};const lec=LECS.map(m=>Object.assign({m},prioData(m))).sort((a,b)=>b.score-a.score);
+ const nDone=PRIO_PLAN.filter(([k])=>done[k]).length;
+ let h='<div class="page-h">⭐ Exam Priority Plan</div><p class="muted">Importance = how often each lecture was examined: past short questions + past-paper MCQs + 🔥 frequently-tested sections (×2). Follow the plan top → bottom and tick each step.</p>';
+ h+='<div class="card"><h2 class="h2">📊 Importance scale</h2><div class="pr-scale">'+[5,4,3,2,1].map(s=>'<span class="pr-chip pr-'+s+'">'+prioStars(s)+'</span> '+PRIO_LBL[s]).join(' · ')+'</div>'+
+  lec.map((r,i)=>'<div class="pr-rank"><b class="pr-n">'+(i+1)+'</b><a href="#" data-v2="'+r.m.id+'">'+r.m.icon+' L'+r.m.num+' · '+esc(r.m.short)+'</a><span class="pr-chip pr-'+r.st+'">'+prioStars(r.st)+'</span><small class="muted">'+r.saq+' short Q · '+r.mcq+' past MCQ · '+r.hot+' 🔥</small></div>').join('')+'</div>';
+ h+='<div class="card" style="margin-top:1rem"><h2 class="h2">🗓️ Tonight’s plan</h2><div class="prog"><i style="width:'+Math.round(nDone/PRIO_PLAN.length*100)+'%"></i></div><p class="sm-t muted">'+nDone+' / '+PRIO_PLAN.length+' steps done · ⚙️ “Study” turns on 🎯 Exam Focus + 📝 Past Paper Only for you</p>';
+ h+=PRIO_PLAN.map(([k,t])=>{const ok=!!done[k];let title,body='',btns='';
+  if(k[0]!=='_'){const m=modById(k),d=prioData(m);title=m.icon+' L'+m.num+' · '+esc(m.short)+' '+prioChip(m);body=PRIO_FOCUS[k];btns='<button class="btn-primary sm" data-prgo="'+k+'">📖 Study</button><button class="btn-soft sm" data-prq="'+k+'">📝 Quick test (20)</button>';}
+  else if(k==='_dinner'){title='🍜 Dinner break';body='Step away from the screen for 30 min.';}
+  else if(k==='_hub'){title='🧭 Key Numbers Hub + 📕 Mistake Book';body='Every limit, HVL and threshold in one place, then redo your “To fix” mistakes.';btns='<button class="btn-primary sm" data-prv="hub">🧭 Open hub</button><button class="btn-soft sm" data-prv="mist">📕 Mistake Book</button>';}
+  else if(k==='_mock'){title='⏱️ One exam-mode run';body='Past Papers → Tutorial MCQs or the recent-style mock, in Exam mode.';btns='<button class="btn-primary sm" data-prv="pp">🗂️ Past Papers</button>';}
+  else if(k==='_sleep'){title='😴 Sleep';body='Sleep locks in what you studied – stop here.';}
+  else {title='☀️ Exam morning (20–30 min)';body='Key Numbers Hub → Mistake Book “To fix” → L1 & L2 📌 Exam essentials boxes.';btns='<button class="btn-soft sm" data-prv="hub">🧭 Hub</button><button class="btn-soft sm" data-prgo="l1">L1</button><button class="btn-soft sm" data-prgo="l2">L2</button>';}
+  return '<div class="pr-step'+(ok?' pr-done':'')+'"><button class="pr-tick" data-prtick="'+k+'" aria-label="Mark done">'+(ok?'✅':'⬜')+'</button><div style="flex:1;min-width:0"><div class="pr-t"><span class="chip">🕓 '+t+'</span> '+title+'</div>'+(body?'<div class="sm-t muted">'+body+'</div>':'')+(btns?'<div class="pr-btns">'+btns+'</div>':'')+'</div></div>';}).join('')+'</div>';
+ return h;}
+function prioRefresh(){const y=scrollY;$('#main').innerHTML=viewPrio();scrollTo(0,y);}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-prtick],[data-prgo],[data-prq],[data-prv],[data-v2]');if(!t)return;e.preventDefault();
+ if(t.dataset.prtick){S.prioDone=S.prioDone||{};S.prioDone[t.dataset.prtick]=!S.prioDone[t.dataset.prtick];save();prioRefresh();return;}
+ if(t.dataset.prgo){S.ef=true;applyEF();if(Object.keys(PP_TAGS).length){S.ppMode=true;applyPPMode();}save();go(t.dataset.prgo);return;}
+ if(t.dataset.prq){const ids=QB.filter(q=>q.l===t.dataset.prq).map(q=>q.id).sort(()=>Math.random()-.5).slice(0,20);go('quiz',{start:{mode:'practice',ids,scope:'⭐ Priority quick test · L'+modById(t.dataset.prq).num}});return;}
+ if(t.dataset.prv){go(t.dataset.prv);return;}
+ if(t.dataset.v2){go(t.dataset.v2);}});
+
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
 const freshState=()=>({v:1,theme:null,ef:false,done:{},bm:{},hl:[],q:{},hist:[],sideMin:false,collapsed:{},lastView:'dash',ppMode:false,pp:{},ppAns:{},ppTab:'ov'});
@@ -3421,10 +3462,10 @@ function ring(p,col,label){const r=34,C=2*Math.PI*r,v=p==null?0:p;return '<div c
 function bar(label,p,extra){return '<div class="bar-row"><span class="lab" title="'+esc(strip(label))+'">'+label+'</span><div class="track"><i style="width:'+(p||0)+'%;background:'+lvCol(p)+'"></i><span class="th"></span></div><b>'+(p==null?'–':p+'%')+(extra||'')+'</b></div>';}
 
 /* ================= NAV ================= */
-const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'}]},
+const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'},{v:'prio',i:'⭐',t:'Exam Priority Plan'}]},
 {id:'lec',t:'Lectures',items:LECS.map(m=>({v:m.id,i:m.icon,t:'L'+m.num+' · '+m.short,mod:m}))},
 {id:'pr',t:'Practice',items:[{v:'quiz',i:'📝',t:'MCQ Bank / Exam Sim'},{v:'mist',i:'📕',t:'Mistake Book'},{v:'weak',i:'📊',t:'Weakness Analyzer'},{v:'pp',i:'🗂️',t:'Past Papers'},{v:'notes',i:'🔖',t:'Bookmarks & Highlights'}]}];
-function renderNav(){const cur=S.lastView;$('#nav').innerHTML=GROUPS.map(g=>{const col=S.collapsed[g.id];return '<button class="nav-gh" data-g="'+g.id+'"><span>'+g.t+'</span><span class="chev'+(col?' rot':'')+'">▾</span></button><div class="nav-gb'+(col?' hide':'')+'">'+g.items.map(it=>{const m=it.mod||(it.v==='hub'?modById('hub'):null);const p=m?modPct(m):null;return '<button class="nav-item'+(cur===it.v?' nav-active':'')+'" data-v="'+it.v+'" title="'+esc(it.t)+'"><span class="nv-i">'+it.i+'</span><span class="nv-t">'+it.t+'</span>'+(m?'<span class="nv-b'+(p===100?' full':'')+'">'+p+'%</span>':'')+'</button>';}).join('')+'</div>';}).join('');
+function renderNav(){const cur=S.lastView;$('#nav').innerHTML=GROUPS.map(g=>{const col=S.collapsed[g.id];return '<button class="nav-gh" data-g="'+g.id+'"><span>'+g.t+'</span><span class="chev'+(col?' rot':'')+'">▾</span></button><div class="nav-gb'+(col?' hide':'')+'">'+g.items.map(it=>{const m=it.mod||(it.v==='hub'?modById('hub'):null);const p=m?modPct(m):null;return '<button class="nav-item'+(cur===it.v?' nav-active':'')+'" data-v="'+it.v+'" title="'+esc(it.t)+'"><span class="nv-i">'+it.i+'</span><span class="nv-t">'+it.t+'</span>'+(it.mod?prioChip(it.mod).replace('pr-chip','pr-chip pr-nav'):'')+(m?'<span class="nv-b'+(p===100?' full':'')+'">'+p+'%</span>':'')+'</button>';}).join('')+'</div>';}).join('');
 $$('#nav [data-g]').forEach(b=>b.onclick=()=>{S.collapsed[b.dataset.g]=!S.collapsed[b.dataset.g];save();renderNav();});
 $$('#nav [data-v]').forEach(b=>b.onclick=()=>{go(b.dataset.v,b.dataset.v==='quiz'?{setup:1}:{});document.body.classList.remove('side-open');});}
 
@@ -3437,6 +3478,7 @@ if(v==='dash'){main.innerHTML=viewDashboard();}
 else if(v==='quiz'){main.innerHTML='';crumb='MCQ Bank / Exam Simulator';viewQuiz(main,opt);}
 else if(v==='weak'){main.innerHTML=viewWeak();crumb='Weakness Analyzer';}
 else if(v==='mist'){main.innerHTML=viewMist();crumb='📕 Mistake Book';}
+else if(v==='prio'){main.innerHTML=viewPrio();crumb='⭐ Exam Priority Plan';}
 else if(v==='notes'){main.innerHTML=viewNotes();crumb='Bookmarks & Highlights';}
 else if(v==='pp'){main.innerHTML=viewPP(opt);crumb='Past Paper Practice';}
 else{const m=modById(v);if(!m){S.lastView='dash';return render();}main.innerHTML=viewModule(m);crumb=(m.num?'Lecture '+m.num+' · ':'')+m.short;}
@@ -3452,7 +3494,7 @@ function goSec(mod,sec,term){if(S.lastView===mod){afterRender({sec,term});return
 /* ================= DASHBOARD ================= */
 function viewDashboard(){const qs=qStats(),read=overallRead();const weakN=weakTopics().length;
 const nextMod=LECS.find(m=>modPct(m)<100)||LECS[0];
-let h='<div class="hero"><h1>☢️ HTI37103 Radiation Protection – Revision Studio</h1><p>11 lectures → one connected study space. Notes are synthesised across lectures (limits, HVL, thresholds and ALARA live once in the 🧭 Key Numbers Hub), each lecture has deep-dive simulators, and '+QB.length+' exam-style MCQs feed a weakness tracker.</p><div class="row"><button class="btn-amber" data-act="cont">▶ Continue: L'+nextMod.num+' '+nextMod.short+'</button><button class="btn-soft" data-act="exam">⏱️ Mock exam (30 Q)</button><button class="btn-soft" data-act="drill">🎯 Drill my weaknesses'+(weakN?' ('+weakN+')':'')+'</button><button class="btn-soft" data-act="mist">📕 Mistake Book'+(mkOpenCount()?' ('+mkOpenCount()+')':'')+'</button></div></div>';
+let h='<div class="hero"><h1>☢️ HTI37103 Radiation Protection – Revision Studio</h1><p>11 lectures → one connected study space. Notes are synthesised across lectures (limits, HVL, thresholds and ALARA live once in the 🧭 Key Numbers Hub), each lecture has deep-dive simulators, and '+QB.length+' exam-style MCQs feed a weakness tracker.</p><div class="row"><button class="btn-amber" data-act="cont">▶ Continue: L'+nextMod.num+' '+nextMod.short+'</button><button class="btn-soft" data-act="exam">⏱️ Mock exam (30 Q)</button><button class="btn-soft" data-act="drill">🎯 Drill my weaknesses'+(weakN?' ('+weakN+')':'')+'</button><button class="btn-amber" data-v2="prio">⭐ Exam priority plan</button><button class="btn-soft" data-act="mist">📕 Mistake Book'+(mkOpenCount()?' ('+mkOpenCount()+')':'')+'</button></div></div>';
 h+='<div class="grid3"><div class="card stat-card">'+ring(read,'#6366f1')+'<div><b>Notes read</b><div class="muted sm-t">'+MODULES.flatMap(m=>m.secs).filter(s=>S.done[s.id]).length+' of '+MODULES.flatMap(m=>m.secs).length+' sections ticked ✓</div></div></div>'+
 '<div class="card stat-card">'+ring(qs.pct,lvCol(qs.pct))+'<div><b>MCQ accuracy</b><div class="muted sm-t">'+qs.c+' correct of '+qs.n+' attempts</div></div></div>'+
 '<div class="card stat-card">'+ring(Math.round(qs.seen/QB.length*100),'#a855f7',qs.seen)+'<div><b>Questions seen</b><div class="muted sm-t">out of '+QB.length+' in the bank · '+weakN+' weak topic'+(weakN===1?'':'s')+' &lt; 70%</div></div></div></div>';
@@ -3475,7 +3517,7 @@ let confirmReset=false;
 /* ================= MODULE VIEW ================= */
 function viewModule(m){const p=modPct(m),efN=m.secs.filter(s=>s.ef).length,qn=QB.filter(q=>q.l===m.id).length;
 let h='<div class="page-h">'+m.icon+' '+(m.num?'Lecture '+m.num+' · ':'')+m.title.replace(/^Lec [0-9]+ · /,'')+'</div>'+(m.intro?'<p class="muted" style="margin:.2rem 0 .8rem">'+m.intro+'</p>':'')+
-'<div class="card" style="margin-bottom:1rem"><div class="row" style="justify-content:space-between;gap:.8rem;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="prog"><i id="mod-prog" style="width:'+p+'%"></i></div><div class="sm-t muted" style="margin-top:.3rem"><b id="mod-pct">'+p+'%</b> read · '+m.secs.length+' sections · '+efN+' 🎯 high-yield</div></div><div class="row">'+(qn?'<button class="btn-primary sm" data-act="quizMod">📝 Practise '+qn+' MCQs</button>':'')+'<button class="btn-soft sm" data-act="allDone">✓ Mark all read</button></div></div>'+
+(m.num?'<div class="pr-banner">Exam importance '+prioChip(m)+' <b>'+PRIO_LBL[prioData(m).st]+'</b> · <a href="#" data-v2="prio">⭐ see the priority plan</a></div>':'')+'<div class="card" style="margin-bottom:1rem"><div class="row" style="justify-content:space-between;gap:.8rem;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="prog"><i id="mod-prog" style="width:'+p+'%"></i></div><div class="sm-t muted" style="margin-top:.3rem"><b id="mod-pct">'+p+'%</b> read · '+m.secs.length+' sections · '+efN+' 🎯 high-yield</div></div><div class="row">'+(qn?'<button class="btn-primary sm" data-act="quizMod">📝 Practise '+qn+' MCQs</button>':'')+'<button class="btn-soft sm" data-act="allDone">✓ Mark all read</button></div></div>'+
 '<div class="tabs" style="margin:.7rem 0 0">'+m.secs.map(s=>'<a href="#" class="tab" data-go="'+m.id+'" data-sec="'+s.id+'">'+(S.done[s.id]?'✓ ':'')+(s.ef?'🎯 ':'')+s.t.replace(/<[^>]+>/g,'')+'</a>').join('')+'</div></div>'+
 '<div class="ef-banner">🎯 Exam Focus is ON → showing '+efN+' high-yield section'+(efN===1?'':'s')+' only; key facts are highlighted. Toggle it off in the header for full notes.</div>';
 h+=m.secs.map(s=>'<section class="sec'+(s.ef?' ef-sec':'')+'" id="sec-'+s.id+'" data-sec="'+s.id+'"><div class="sec-h"><h3>'+(s.ef?'<span class="chip chip-ef" style="margin-right:.4rem">🎯 High-yield</span>':'')+s.t+'</h3><div class="sec-tools"><button class="icon-btn bm-btn'+(S.bm[s.id]?' on':'')+'" data-id="'+s.id+'" title="Bookmark">'+(S.bm[s.id]?'★':'☆')+'</button><button class="btn-soft sm done-btn'+(S.done[s.id]?' on':'')+'" data-id="'+s.id+'">'+(S.done[s.id]?'✓ Done':'○ Mark done')+'</button></div></div><div class="sec-body">'+s.h+'</div>'+secCheck(m,s)+'</section>').join('');
