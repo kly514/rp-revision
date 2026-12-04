@@ -331,6 +331,7 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .pr-tick{font-size:1.3rem;background:none;border:0;cursor:pointer;padding:0;line-height:1}.pr-t{font-weight:700}
 .pr-btns{display:flex;flex-direction:row;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}.pr-btns>*{width:auto!important}
 .pr-banner{margin:-.2rem 0 .7rem;font-size:.9em}
+.anim figcaption{color:var(--ink);font-weight:600}.anim svg.dgm{outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -2117,7 +2118,7 @@ const TM_STOP=new Set('the and for are was with that this which what from into t
 function tmTok(t){return (t.replace(/<[^>]+>/g,' ').toLowerCase().replace(/µ|μ/g,'u').match(/\d+(?:[.,]\d+)?|[a-z][a-z0-9\-]{2,}/g)||[]).filter(w=>!TM_STOP.has(w));}
 function tmNum(q){const m=/Tutorial (\d+) · Q(\d+)/.exec(q.q);return m?{t:m[1],n:m[2]}:{t:'?',n:'?'};}
 function tmLabel(q){const k=tmNum(q);return 'T'+k.t+'·Q'+k.n;}
-function tmCands(sec){return [...sec.querySelectorAll(['li','tr','p','dd','.ess-pts>span','.callout','figcaption'].map(x=>'.sec-body '+x).join(','))].filter(e=>!e.closest('details.mastery,.pp-mark,.tut-box,.rs-hook,.ess-h')&&!e.querySelector('li,p,tr')&&e.textContent.trim().length>3);}
+function tmCands(sec){return [...sec.querySelectorAll(['li','tr','p','dd','.ess-pts>span','.callout','figcaption'].map(x=>'.sec-body '+x).join(','))].filter(e=>!e.closest('details.mastery,.pp-mark,.tut-box,.rs-hook,.ess-h,.anim')&&!e.querySelector('li,p,tr')&&e.textContent.trim().length>3);}
 function tmPick(sec,q){const c=tmCands(sec);if(TM_OVR[q.id]){const f=c.find(e=>e.textContent.includes(TM_OVR[q.id]))||tmCands(sec.closest('#main')||document).find(e=>e.textContent.includes(TM_OVR[q.id]));if(f)return f;}
  const W={};const add=(t,w)=>tmTok(t).forEach(k=>{W[k]=Math.max(W[k]||0,w);});add(q.q.replace(/<span class="chip">.*?<\/span>/,''),.6);add(q.x||'',1.4);add(q.o[q.a],3);
  let best=null,bs=0;c.forEach(e=>{const tx=e.textContent;const ts=new Set(tmTok(tx));let s=0;for(const k in W)if(ts.has(k))s+=W[k];s=s/(1+tx.length/700)*(e.closest('.ess-ul')?.55:1);if(s>bs){bs=s;best=e;}});return bs>=2.5?best:null;}
@@ -3064,6 +3065,80 @@ addFig('l11-mod','start',fSvg(480,170,
 /* inject */
 (function(){FIGS.forEach(F=>{const m=MODULES.find(m=>m.secs.some(s=>s.id===F.sec));if(!m)return;const s=m.secs.find(s=>s.id===F.sec);const html=fig(F.svg,F.cap?'🖼️ '+F.cap:'');
  if(F.pos==='start')s.h=html+s.h;else if(F.pos==='end')s.h=s.h+html;else if(F.pos.after){const i=s.h.indexOf(F.pos.after);if(i<0){s.h=html+s.h;return;}const j=i+F.pos.after.length;s.h=s.h.slice(0,j)+html+s.h.slice(j);}});})();
+
+/* ================= ANIMATIONS – looping SVG (SMIL) explainers ================= */
+const AN=[];const addAnim=(sec,pos,svg,cap)=>AN.push({sec,pos,svg,cap});
+const aR=(a,v,d,o)=>{o=o||{};return '<animate attributeName="'+a+'" values="'+v+'" dur="'+d+'s"'+(o.kt?' keyTimes="'+o.kt+'"':'')+(o.b?' begin="'+o.b+'s"':'')+' repeatCount="indefinite"/>';};
+const aDot=(cx,cy,r,c,anims)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" style="fill:'+c+'">'+anims+'</circle>';
+const aSvg=(w,h,body,lab)=>'<svg viewBox="0 0 '+w+' '+h+'" class="dgm anim-svg" role="img" aria-label="'+lab+'">'+body+'</svg>';
+
+/* 1 · L3 penetration race */
+(function(){const D=3.2,E=590;const lanes=[['α',FC.r,125,'stopped by paper',120,'end'],['β',FC.s,255,'stopped by Al',250,'end'],['γ',FC.a,E,'only reduced by lead',420,'start'],['n',FC.k,E,'passes all 3 → needs H-rich shield',420,'start']];
+ let b=fB(125,22,14,170,FC.k,[''],{rx:3,op:.25})+fT(132,206,'paper',{fs:11})+fB(255,22,16,170,FC.s,[''],{rx:3,op:.3})+fT(263,206,'aluminium',{fs:11})+fB(385,22,22,170,FC.k,[''],{rx:3,op:.55})+fT(396,206,'lead',{fs:11});
+ lanes.forEach(([n,c,stop,txt,tx,ta],i)=>{const y=46+i*40;b+=fT(20,y+5,n,{fs:15,b:1,c});b+=fL(36,y,E,y,'var(--border)',{d:1});
+  const full=stop>=E;const kt=full?'0;0.85;1':'0;'+(f1((stop-40)/(E-40)*0.85))+';1';
+  b+=aDot(40,y,n==='γ'?6:7,c,aR('cx',full?'40;'+E+';'+E:'40;'+stop+';'+stop,D,{kt})+aR('opacity',full?(n==='γ'?'1;1;0.35;0':'1;1;1;0'):'1;1;0',D,{kt:full?'0;0.55;0.7;1':kt}));
+  b+=fT(tx,y-10,txt,{fs:11,a:ta,c});});
+ addAnim('l3-shield','start',aSvg(600,215,b,'Animation: alpha, beta, gamma and neutrons travelling through paper, aluminium and lead'),'▶️ Animation: α stops at paper, β at aluminium, γ is only reduced by lead, neutrons pass all three.');})();
+
+/* 2 · L3 HVL halving */
+(function(){const D=4;let b='';const sx=[150,230,310];sx.forEach((x,i)=>{b+=fB(x,18,26,176,FC.k,[''],{rx:3,op:.35});b+=fT(x+13,210,'1 HVL',{fs:10.5});});
+ const stops=[163,163,163,163,243,243,323,470];/* 8 photons: 4 absorbed in slab1, 2 in slab2, 1 in slab3, 1 through */
+ [0,4,1,5,2,6,3,7].forEach((k,i)=>{const y=30+i*21;const st=stops[k];const kt='0;'+f1((st-30)/440*0.85)+';1';b+=aDot(30,y,5.5,FC.a,aR('cx','30;'+st+';'+st,D,{kt})+aR('opacity',st===470?'1;1;0':'1;1;0',D,{kt}));});
+ [['100%',95],['50%',203],['25%',283],['12.5%',400]].forEach(([t,x])=>{b+=fT(x,14,t,{fs:12,b:1,c:FC.i});});
+ addAnim('l3-hvl','start',aSvg(480,218,b,'Animation: each half-value layer stops half of the remaining photons'),'▶️ Animation: each HVL removes HALF of what is left → 8 → 4 → 2 → 1 photons (100% → 50% → 25% → 12.5%).');})();
+
+/* 3 · L5 ion chamber: ion pairs drift */
+(function(){const D=3;let b=fB(40,30,400,130,FC.k,[''],{rx:16,op:.08})+fT(240,22,'cathode (−) = chamber wall',{fs:11,c:FC.k})+fL(40,95,440,95,FC.i,{w:3})+fT(432,88,'anode (+) wire',{fs:11,a:'end',c:FC.i});
+ b+='<line x1="120" y1="0" x2="330" y2="190" style="stroke:'+FC.a+'" stroke-width="2.5" stroke-dasharray="6 4">'+aR('opacity','0;1;1;0;0',D,{kt:'0;0.1;0.25;0.35;1'})+'</line>'+fT(110,12,'radiation',{fs:11,c:FC.a,a:'end'});
+ [[175,50],[220,90],[265,130]].forEach(([x,y])=>{b+=aDot(x,y,5,FC.s,aR('cy',y+';'+y+';95;95',D,{kt:'0;0.25;0.6;1'})+aR('opacity','0;1;1;0',D,{kt:'0;0.2;0.62;1'}));
+  b+=aDot(x+10,y,5,FC.r,aR('cy',y+';'+y+';'+(y<95?32:158)+';'+(y<95?32:158),D,{kt:'0;0.25;0.8;1'})+aR('opacity','0;1;1;0',D,{kt:'0;0.2;0.82;1'}));});
+ b+=fT(120,182,'● e⁻ → wire',{fs:11,c:FC.s})+fT(290,182,'● + ion → wall',{fs:11,c:FC.r});
+ addAnim('l5-gas','start',aSvg(480,192,b,'Animation: radiation makes ion pairs; electrons drift to the central wire, positive ions to the wall'),'▶️ Animation: radiation ionizes the gas → electrons (blue) drift to the + wire, positive ions (red) to the − wall → the collected charge is the signal.');})();
+
+/* 4 · L5 GM avalanche */
+(function(){const D=3.2;let b=fB(30,40,420,90,FC.k,[''],{rx:40,op:.08})+fL(40,85,440,85,FC.i,{w:3})+fT(240,30,'GM tube – one event…',{fs:12,b:1});
+ b+=aDot(120,58,5,FC.s,aR('cy','58;84;84',D,{kt:'0;0.15;1'})+aR('opacity','1;1;0',D,{kt:'0;0.15;0.2'}));
+ for(let i=0;i<14;i++){const x=55+i*28,dl=Math.abs(x-120)/400*0.45+0.15;b+='<circle cx="'+x+'" cy="85" r="7" style="fill:'+FC.a+'" opacity="0">'+aR('opacity','0;0;1;1;0',D,{kt:'0;'+f1(dl)+';'+f1(dl+.05)+';0.8;1'})+'</circle>';}
+ b+=fT(240,152,'…avalanche spreads along the WHOLE wire → huge pulse, same size every time',{fs:11.5,c:FC.a});
+ b+='<path d="M60 205 H200 V172 H215 V205 H460" style="fill:none;stroke:'+FC.r+'" stroke-width="2.5" stroke-dasharray="420" stroke-dashoffset="420">'+aR('stroke-dashoffset','420;420;0;0',D,{kt:'0;0.5;0.8;1'})+'</path>'+fT(470,209,'pulse',{fs:11,a:'start',c:FC.r});
+ addAnim('l5-icgm','start',aSvg(520,220,b,'Animation: one ionization triggers an avalanche along the whole GM wire'),'▶️ Animation: in a GM tube ANY event triggers a full avalanche → same big pulse → counts events but cannot tell energy (and the tube is “dead” until it recovers).');})();
+
+/* 5 · L5 scintillator + PMT */
+(function(){const D=3.4;let b=fB(30,60,90,80,FC.v,['crystal','NaI'],{fs:12,op:.15})+fB(130,70,40,60,FC.k,['PC'],{fs:10,op:.2})+fT(150,150,'photocathode',{fs:9.5});
+ b+=fA(0,20,42,68,FC.a,{w:2})+fT(8,14,'γ',{fs:14,b:1,c:FC.a,a:'start'});
+ b+='<circle cx="70" cy="88" r="4" style="fill:#facc15">'+aR('r','0;0;26;0;0',D,{kt:'0;0.12;0.22;0.3;1'})+aR('opacity','0;0;1;0;0',D,{kt:'0;0.12;0.2;0.3;1'})+'</circle>';
+ const dy=[[200,70],[245,130],[290,70],[335,130],[380,70]];dy.forEach(([x,y],i)=>{b+=fL(x-12,y,x+12,y,FC.k,{w:4});const t=0.32+i*0.1;b+='<g opacity="0">'+aR('opacity','0;0;1;1;0',D,{kt:'0;'+f1(t)+';'+f1(t+.03)+';0.85;1'})+fT(x,y<100?y-8:y+18,'×'+Math.pow(3,i+1),{fs:10.5,b:1,c:FC.s})+'</g>';});
+ b+=fP('M170 100 L200 70 L245 130 L290 70 L335 130 L380 70 L430 100',FC.s,{d:1,w:1.5})+fB(430,80,44,40,FC.r,['out'],{fs:11,op:.15});
+ b+=fT(255,172,'dynodes multiply the electrons (≈ 10⁶ overall) → pulse ∝ energy',{fs:11});
+ addAnim('l5-scint','start',aSvg(480,185,b,'Animation: gamma ray makes a flash in the crystal; the photomultiplier multiplies the electrons'),'▶️ Animation: γ → light flash in the crystal → photocathode frees electrons → each dynode multiplies them → measurable pulse (size ∝ energy).');})();
+
+/* 6 · L5 TLD glow curve */
+(function(){const D=4;let b=fA(50,170,450,170)+fA(50,170,50,20)+fT(440,188,'heating / temperature →',{fs:11,a:'end'})+fT(30,95,'light',{fs:11}).replace('<text','<text transform="rotate(-90 30 95)"');
+ const curve='M50 168 C110 166 130 150 150 120 C165 98 175 98 190 125 C210 160 230 120 250 70 C265 35 290 35 305 75 C320 120 340 160 380 166 L440 168';
+ b+='<path d="'+curve+'" style="fill:'+FC.a+';fill-opacity:.15;stroke:'+FC.a+'" stroke-width="3" stroke-dasharray="700" stroke-dashoffset="700">'+aR('stroke-dashoffset','700;0;0',D,{kt:'0;0.75;1'})+'</path>';
+ b+='<line x1="50" y1="30" x2="50" y2="170" style="stroke:'+FC.r+'" stroke-width="1.5" stroke-dasharray="4 4">'+aR('x1','50;440;440',D,{kt:'0;0.75;1'})+aR('x2','50;440;440',D,{kt:'0;0.75;1'})+'</line>';
+ b+=fT(280,26,'area under the glow curve ∝ dose',{fs:12,b:1,c:FC.a});
+ addAnim('l5-pers','end',aSvg(480,195,b,'Animation: heating a TLD chip releases stored energy as light, drawing the glow curve'),'▶️ Animation: the reader heats the chip → trapped electrons escape and emit light → the glow curve; the light (area) is proportional to the dose.');})();
+
+/* 7 · L6 inverse square */
+(function(){const D=3;let b=aDot(40,110,8,FC.a,'')+fT(40,135,'source',{fs:11});
+ [[-1,-1],[-1,1],[1,-1],[1,1],[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,c],i)=>{const y1=110+a*30+c*10,y2=110+a*60+c*20;b+=aDot(40,110,3.2,FC.r,aR('cx','40;160;280;280',D,{kt:'0;0.4;0.8;1',})+aR('cy','110;'+y1+';'+y2+';'+y2,D,{kt:'0;0.4;0.8;1'})+aR('opacity','1;1;1;0',D,{kt:'0;0.4;0.8;1'}));});
+ b+=fL(40,110,280,30,'var(--border)',{d:1})+fL(40,110,280,190,'var(--border)',{d:1});
+ b+=fB(150,70,20,80,FC.i,[''],{rx:2,op:.2})+fT(160,62,'d',{fs:12,b:1})+fT(160,168,'area 1',{fs:11});
+ b+=fB(270,30,20,160,FC.i,[''],{rx:2,op:.2})+fT(280,22,'2d',{fs:12,b:1})+fT(280,208,'area 4',{fs:11});
+ b+=fT(390,95,'same photons,',{fs:12})+fT(390,113,'4× the area',{fs:12})+fT(390,138,'→ ¼ the dose',{fs:13,b:1,c:FC.r});
+ addAnim('l6-ext','start',aSvg(480,215,b,'Animation: photons spread over four times the area when the distance doubles'),'▶️ Animation: double the distance → the same photons spread over 4× the area → dose rate falls to ¼ (inverse square law).');})();
+
+/* 8 · L11 maze: neutron bouncing to the door */
+(function(){const D=4;let b=fB(20,20,200,170,FC.k,['linac','vault'],{fs:12,op:.08})+fB(220,20,40,120,FC.k,[''],{rx:2,op:.45})+fB(260,20,180,40,FC.k,[''],{rx:2,op:.45})+fB(220,140,220,50,FC.k,[''],{rx:2,op:.08})+fB(440,130,22,70,FC.r,['door'],{fs:9,op:.25,nb:1});
+ b+=fP('M200 160 L240 175 L300 150 L350 180 L400 155 L438 165',FC.s,{d:1,w:1.5});
+ b+='<circle r="7" style="fill:'+FC.s+'">'+'<animateMotion dur="'+D+'s" repeatCount="indefinite" path="M200 160 L240 175 L300 150 L350 180 L400 155 L438 165"/>'+aR('r','8;6;4.5;3.5;2.5',D)+'</circle>';
+ b+=fT(360,96,'each bounce off the walls',{fs:11.5})+fT(360,112,'→ neutron loses energy',{fs:11.5})+fT(330,212,'door: polyethylene slows n + steel/lead stops capture γ',{fs:10.5,c:FC.r});
+ addAnim('l11-n','start',aSvg(480,220,b,'Animation: a neutron scatters along the maze, losing energy before the door'),'▶️ Animation: neutrons scatter down the maze and lose energy at each bounce, so the door only has to stop slow neutrons and their capture γ-rays.');})();
+
+(function(){AN.forEach(F=>{const m=MODULES.find(m=>m.secs.some(s=>s.id===F.sec));if(!m)return;const s=m.secs.find(s=>s.id===F.sec);const html='<div class="anim">'+fig(F.svg,F.cap)+'</div>';
+ if(F.pos==='start')s.h=html+s.h;else s.h=s.h+html;});})();
 
 /* ================= SLIDE DETAILS added after a slide-by-slide audit against the lecture PDFs ================= */
 (function(){const X={
