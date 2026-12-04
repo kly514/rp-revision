@@ -332,6 +332,10 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .pr-btns{display:flex;flex-direction:row;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}.pr-btns>*{width:auto!important}
 .pr-banner{margin:-.2rem 0 .7rem;font-size:.9em}
 .anim figcaption{color:var(--ink);font-weight:600}.anim svg.dgm{outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.pm-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}.pm-tab{border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:99px;padding:.4rem .85rem;font-weight:700;cursor:pointer}.pm-tab.on{background:var(--accent,#2563eb);color:#fff;border-color:transparent}.pm-tab small{opacity:.8;font-weight:600}
+.pm-head{display:flex;flex-direction:column;gap:.4rem}.pm-timer{font-size:1.05rem}.pm-q{margin-top:1rem}.pm-qh{font-size:1.02rem;margin-bottom:.3rem}.pm-qh b{font-size:1.1rem;margin-right:.25rem}
+.pm-part{padding:.65rem 0;border-top:1px solid var(--border)}.pm-nl{font-size:.78rem;font-weight:700;text-decoration:none;margin-left:.2rem}.pm-ms{margin-top:.45rem}.pm-ms>summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--accent,#2563eb)}.pm-ms .pp-ms{margin-top:.35rem}
+.pm-self{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-top:.45rem}.pm-sb{border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:8px;padding:.25rem .55rem;font-size:.8rem;cursor:pointer}.pm-sb.on{background:rgba(37,99,235,.15);border-color:var(--accent,#2563eb);font-weight:800}
 .pd-item{padding:.7rem 0;border-top:1px solid var(--border)}.pd-h{display:flex;gap:.6rem;align-items:flex-start}.pd-t{font-weight:800;color:var(--ink);text-decoration:none}
 .pd-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}.pd-tier{font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:99px}
 .pd-1{background:rgba(239,68,68,.14);color:#dc2626}.pd-2{background:rgba(249,115,22,.14);color:#c2410c}.pd-3{background:rgba(234,179,8,.16);color:#a16207}
@@ -3490,7 +3494,7 @@ function viewPrio(){const done=S.prioDone||{};const lec=LECS.map(m=>Object.assig
   if(k[0]!=='_'){const m=modById(k),d=prioData(m);title=m.icon+' L'+m.num+' · '+esc(m.short)+' '+prioChip(m);body=PRIO_FOCUS[k];btns='<button class="btn-primary sm" data-prgo="'+k+'">📖 Study</button><button class="btn-soft sm" data-prq="'+k+'">📝 Quick test (20)</button>';}
   else if(k==='_dinner'){title='🍜 Dinner break';body='Step away from the screen for 30 min.';}
   else if(k==='_hub'){title='🧭 Key Numbers Hub + 📕 Mistake Book';body='Every limit, HVL and threshold in one place, then redo your “To fix” mistakes.';btns='<button class="btn-primary sm" data-prv="hub">🧭 Open hub</button><button class="btn-soft sm" data-prv="mist">📕 Mistake Book</button>';}
-  else if(k==='_mock'){title='⏱️ One exam-mode run';body='Past Papers → Tutorial MCQs or the recent-style mock, in Exam mode.';btns='<button class="btn-primary sm" data-prv="pp">🗂️ Past Papers</button>';}
+  else if(k==='_mock'){title='⏱️ One exam-mode run';body='Do one 📝 Predicted Mock Paper with the timer, then mark yourself.';btns='<button class="btn-primary sm" data-prv="pmock">📝 Predicted Mock Papers</button><button class="btn-soft sm" data-prv="pp">🗂️ Past Papers</button>';}
   else if(k==='_sleep'){title='😴 Sleep';body='Sleep locks in what you studied – stop here.';}
   else {title='☀️ Exam morning (20–30 min)';body='Key Numbers Hub → Mistake Book “To fix” → L1 & L2 📌 Exam essentials boxes.';btns='<button class="btn-soft sm" data-prv="hub">🧭 Hub</button><button class="btn-soft sm" data-prgo="l1">L1</button><button class="btn-soft sm" data-prgo="l2">L2</button>';}
   return '<div class="pr-step'+(ok?' pr-done':'')+'"><button class="pr-tick" data-prtick="'+k+'" aria-label="Mark done">'+(ok?'✅':'⬜')+'</button><div style="flex:1;min-width:0"><div class="pr-t"><span class="chip">🕓 '+t+'</span> '+title+'</div>'+(body?'<div class="sm-t muted">'+body+'</div>':'')+(btns?'<div class="pr-btns">'+btns+'</div>':'')+'</div></div>';}).join('')+'</div>';
@@ -3516,7 +3520,7 @@ function predItem(r,k){const m=r.i.m;const tl=['','🔴 Very likely','🟠 Likel
   '<div class="sm-t" style="margin-top:.35rem">📝 <b>Asked as:</b> '+(r.t.q||'')+'</div>'+
   '<div class="pr-btns"><a href="#" class="btn-primary sm" data-go="'+m.id+'" data-sec="'+r.sec+'">📖 Read it</a>'+(r.t.go?'<button class="btn-soft sm" data-pdpp="'+r.t.go+'">🗂️ Past-paper question</button>':'')+(r.mcq?'<button class="btn-soft sm" data-pdq="'+r.sec+'">📝 '+r.mcq+' MCQs</button>':'')+'</div></div></div></div>';}
 function viewPred(){const R=predRows();const t1=R.filter(r=>r.tier===1),t2=R.filter(r=>r.tier===2),t3=R.filter(r=>r.tier===3);let k=0;
- let h='<div class="page-h">🔮 Exam Predictor</div><p class="muted">Every topic that has appeared in the past papers (2014 → 2025/26), ranked by <b>how often</b> it was asked and <b>how recently</b> (newer papers count more; 🔥 topics get a bonus). ⚠️ It shows patterns, not a leak – anything in the notes can still come up.</p>';
+ let h='<div class="page-h">🔮 Exam Predictor</div><p class="muted">Every topic that has appeared in the past papers (2014 → 2025/26), ranked by <b>how often</b> it was asked and <b>how recently</b> (newer papers count more; 🔥 topics get a bonus). ⚠️ It shows patterns, not a leak – anything in the notes can still come up.</p><div class="pr-btns" style="margin-bottom:.8rem"><button class="btn-primary" data-prv="pmock">📝 Try the 4 Predicted Mock Papers →</button></div>';
  h+='<div class="card"><h2 class="h2">🎯 What the recent papers look like</h2><ul class="sm-t" style="margin:.3rem 0 0;padding-left:1.1rem">'+
   '<li>🧮 <b>A shielding calculation almost every year</b> → B = Pd²/WUT with P, W, U, T definitions (L11 – asked in all 7 papers)</li>'+
   '<li>⚖️ <b>The 3 principles / ALARA</b> → define them, then apply them to a scenario (CT, paediatric PET/CT); why patients have no dose limit</li>'+
@@ -3529,6 +3533,75 @@ function viewPred(){const R=predRows();const t1=R.filter(r=>r.tier===1),t2=R.fil
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pdpp],[data-pdq]');if(!t)return;e.preventDefault();
  if(t.dataset.pdpp){const q=ppById(t.dataset.pdpp);if(q){S.ppTab=q.paper.id;go('pp',{focus:q.id});}return;}
  if(t.dataset.pdq){const ids=QB.filter(q=>qSecOf(q)===t.dataset.pdq).map(q=>q.id);go('quiz',{start:{mode:'practice',ids,scope:'🔮 Predicted topic · '+strip(secInfo(t.dataset.pdq).s.t)}});}});
+
+/* ================= PREDICTED MOCK PAPERS – 4 full papers in the recent 60-mark format, built from the Exam Predictor ================= */
+const PM_N=4,PM_NAMES=['A','B','C','D'];let PM_CACHE=null,PM_TIMER=null,PM_END=0;
+function pmLec(q){let l=q.l;if(!l||!/^l\d+$/.test(l)){const i=secInfo(q.sec||q.s);l=i&&i.m&&i.m.id;}return /^l\d+$/.test(l||'')?l:'l1';}
+function pmBuild(){if(PM_CACHE)return PM_CACHE;const P={};predRows().forEach(r=>{P[r.sec]=r;});const sc=s=>(P[s]?P[s].score:0),tr=s=>(P[s]?P[s].tier:4);
+ /* 1) short-answer parts from the past papers (newest first, duplicates dropped) + model structured questions */
+ const yw=q=>PRED_W[q.paper.label.slice(2,7)]||1;
+ const seen=new Set(),units={};
+ ppAll().slice().sort((a,b)=>yw(b)-yw(a)).forEach(q=>{const big=q.paper.qs.length>20;const qn=(q.n.match(/^Q\d+/)||[q.n])[0];
+  if(big&&qn==='Q1'&&q.marks<=1)return;/* the 1-mark definition block is rebuilt below */
+  const k=strip(q.q).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,55);if(seen.has(k))return;seen.add(k);
+  const l=pmLec(q),u=q.paper.id+'|'+qn+'|'+l;(units[u]=units[u]||{l,parts:[],src:q.paper.label.replace(/\s*\(.*$/,'')+' '+qn}).parts.push({id:q.id,q:q.q,marks:q.marks,ms:q.ms,sec:q.sec});});
+ MALL.filter(d=>d.kind==='sq').forEach(d=>{const l=pmLec(d);units['sq|'+d.id]={l,src:'model question',parts:[{id:d.id,q:esc(d.q),marks:d.marks,sec:d.s,ms:'<ol>'+d.ms.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(d.note?'<p class="sm-t">💡 '+d.note+'</p>':'')}]};});
+ const U=Object.values(units).map(u=>(u.marks=u.parts.reduce((a,p)=>a+p.marks,0),u.score=Math.max(...u.parts.map(p=>sc(p.sec))),u));
+ /* 2) share every lecture's units out across the papers, highest-predicted first, balancing the marks */
+ const papers=PM_NAMES.map((n,i)=>({n,i,defs:[],byL:{}}));
+ const lecs=[...new Set(U.map(u=>u.l))];
+ lecs.forEach(l=>{U.filter(u=>u.l===l).sort((a,b)=>b.score-a.score||b.marks-a.marks).forEach((u,k)=>{
+  const tot=p=>(p.byL[l]||[]).reduce((a,x)=>a+x.marks,0);const cap=l==='l11'?12:l==='l1'?9:7;
+  const cand=papers.filter(p=>tot(p)+u.marks<=cap+1).sort((a,b)=>tot(a)-tot(b)||((a.i-k+PM_N)%PM_N)-((b.i-k+PM_N)%PM_N));
+  if(cand.length)(cand[0].byL[l]=cand[0].byL[l]||[]).push(u);});});
+ /* 2b) top up any paper that is short of ≈60 marks with the units left over */
+ const used=new Set(papers.flatMap(p=>Object.values(p.byL).flat()));const ptot=p=>5+Object.values(p.byL).flat().reduce((a,u)=>a+u.marks,0);
+ U.filter(u=>!used.has(u)).sort((a,b)=>b.score-a.score).forEach(u=>{const lt=p=>(p.byL[u.l]||[]).reduce((a,x)=>a+x.marks,0);
+  const c=papers.filter(p=>ptot(p)+u.marks<=62&&lt(p)+u.marks<=11).sort((a,b)=>ptot(a)-ptot(b))[0];if(c)(c.byL[u.l]=c.byL[u.l]||[]).push(u);});
+ /* 3) Q1 = five 1-mark definitions, most-predicted terms first, no term repeated across papers */
+ MALL.filter(d=>d.kind==='def').sort((a,b)=>tr(a.s)-tr(b.s)||sc(b.s)-sc(a.s)).slice(0,PM_N*5).forEach((d,k)=>{papers[k%PM_N].defs.push(d);});
+ /* 4) assemble: Q1 definitions → L1 principles → other lectures → L11 shielding calculation; trim to ≈60 marks */
+ papers.forEach(p=>{let qs=Object.entries(p.byL).map(([l,us])=>({l,units:us,marks:us.reduce((a,u)=>a+u.marks,0),score:Math.max(...us.map(u=>u.score))}));
+  const ord=l=>l==='l1'?0:l==='l11'?99:+l.slice(1);qs.sort((a,b)=>ord(a.l)-ord(b.l));
+  const sum=()=>5+qs.reduce((a,q)=>a+q.marks,0);
+  while(sum()>62){/* drop the least-likely unit, preferring lectures that still keep another unit */
+   const c=qs.filter(q=>q.units.length>1||(q.l!=='l1'&&q.l!=='l11')).flatMap(q=>q.units.map(u=>({q,u,solo:q.units.length===1}))).sort((a,b)=>a.solo-b.solo||a.u.score-b.u.score)[0];if(!c)break;
+   c.q.units=c.q.units.filter(u=>u!==c.u);c.q.marks-=c.u.marks;if(!c.q.units.length)qs=qs.filter(q=>q!==c.q);}
+  p.qs=qs;p.total=sum();});
+ return PM_CACHE=papers;}
+function pmMs(html){return '<details class="pm-ms"><summary>✅ Show marking scheme</summary><div class="pp-ms">'+html+'</div></details>';}
+function pmSelf(key,marks){const v=(S.pm||{})[key];const b=(x,t)=>'<button class="pm-sb'+(v===x?' on':'')+'" data-pmk="'+key+'|'+x+'">'+t+'</button>';
+ return '<div class="pm-self"><span class="sm-t muted">Mark yourself:</span>'+b(1,'✅ Full')+b(.5,'🟡 Half')+b(0,'❌ Missed')+'</div>';}
+function pmScore(p){const m=S.pm||{};let got=0,done=0;const add=(k,mk)=>{if(m[k]!==undefined){got+=m[k]*mk;done+=mk;}};
+ p.defs.forEach(d=>add(p.n+':'+d.id,1));p.qs.forEach(q=>q.units.forEach(u=>u.parts.forEach(x=>add(p.n+':'+x.id,x.marks))));return {got,done};}
+function viewPMock(){const P=pmBuild();const tab=Math.min(S.pmTab||0,PM_N-1);const p=P[tab];const sc=pmScore(p);const RL='abcdefghij';
+ let h='<div class="page-h">📝 Predicted Mock Papers</div><p class="muted">'+PM_N+' full papers in the recent exam format (Q1 = five 1-mark definitions, then structured questions, ≈60 marks). Built from the 🔮 Exam Predictor → the most-likely topics fill the papers first, every paper has the ✍️ L1 principles and the 🧮 L11 shielding calculation, and no question repeats between papers. Every answer is in the notes → tap <b>📖 Notes</b> if you get stuck.</p>';
+ h+='<div class="pm-tabs">'+P.map((x,i)=>{const s=pmScore(x);return '<button class="pm-tab'+(i===tab?' on':'')+'" data-pmtab="'+i+'">📄 Mock '+x.n+(s.done?' <small>'+fmtN(s.got)+'/'+fmtN(s.done)+'</small>':'')+'</button>';}).join('')+'</div>';
+ h+='<div class="card pm-head"><div><b>📄 Predicted Mock '+p.n+'</b> · '+(p.qs.length+1)+' questions · <b>'+fmtN(p.total)+' marks</b> · ⏱️ suggested '+Math.round(p.total*1.5)+' min</div>'+
+  '<div class="sm-t">🎯 Your score: <b>'+fmtN(sc.got)+' / '+fmtN(sc.done)+'</b> marked so far'+(sc.done?' ('+Math.round(sc.got/sc.done*100)+'%)':'')+'</div>'+
+  '<div class="pr-btns"><button class="btn-primary sm" data-pmtime="'+Math.round(p.total*1.5)+'">⏱️ Start timer</button><button class="btn-soft sm" data-pmmcq="'+tab+'">🧠 + 20 predicted MCQs (exam mode)</button><button class="btn-soft sm" data-pmreset="'+tab+'">↺ Clear my marks</button></div><div id="pm-timer" class="pm-timer"></div></div>';
+ /* Q1 */
+ h+='<div class="card pm-q"><div class="pm-qh"><b>Q1</b> Define the following terms. <span class="mk">[5 × 1 = 5 marks]</span></div>'+p.defs.map((d,k)=>{const i=secInfo(d.s);
+  return '<div class="pm-part"><div><b>('+RL[k]+')</b> '+esc(d.term)+' <span class="mk">[1]</span> '+(i?'<a href="#" class="pm-nl" data-go="'+i.m.id+'" data-sec="'+d.s+'">📖 Notes</a>':'')+'</div>'+
+  pmMs('<p><b>Model answer:</b> '+d.model+'</p>'+(d.pts&&d.pts.length?'<ul>'+d.pts.map(x=>'<li>'+x+'</li>').join('')+'</ul>':''))+pmSelf(p.n+':'+d.id,1)+'</div>';}).join('')+'</div>';
+ /* Q2 … */
+ p.qs.forEach((q,qi)=>{const m=modById(q.l);let k=0;
+  h+='<div class="card pm-q"><div class="pm-qh"><b>Q'+(qi+2)+'</b> '+(m?m.icon+' L'+m.num+' · '+esc(m.short):'')+' <span class="mk">['+fmtN(q.marks)+' marks]</span></div>'+
+  q.units.map(u=>u.parts.map(x=>{const i=secInfo(x.sec);const tl=(predRows().find(r=>r.sec===x.sec)||{}).tier;
+   return '<div class="pm-part"><div><b>('+RL[k++]+')</b> '+x.q+' <span class="mk">['+fmtN(x.marks)+']</span></div><div class="pd-tags">'+(tl?'<span class="pd-tier pd-'+tl+'">'+['','🔴 Very likely','🟠 Likely','🟡 Possible'][tl]+'</span>':'')+'<span class="pp-badge">from '+esc(u.src)+'</span>'+(i?'<a href="#" class="pm-nl" data-go="'+i.m.id+'" data-sec="'+x.sec+'">📖 Notes</a>':'')+'</div>'+pmMs(x.ms)+pmSelf(p.n+':'+x.id,x.marks)+'</div>';}).join('')).join('')+'</div>';});
+ h+='<p class="sm-t muted" style="margin-top:1rem">💡 How to use → cover the screen, write your answer on paper, then open the marking scheme and mark yourself honestly. Anything ❌ → 📕 add it to the Mistake Book via the 📖 Notes section.</p>';
+ return h;}
+function fmtN(x){return Math.round(x*10)/10+'';}
+function pmRefresh(){const y=scrollY;$('#main').innerHTML=viewPMock();scrollTo(0,y);pmTick();}
+function pmTick(){const el=$('#pm-timer');if(!el||!PM_END)return;const s=Math.max(0,Math.round((PM_END-Date.now())/1000));el.innerHTML='⏳ <b>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'</b> left <button class="btn-soft sm" data-pmstop="1">⏹ Stop</button>';if(!s){el.innerHTML='⏰ <b>Time is up</b> → pens down, now mark yourself.';PM_END=0;}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pmtab],[data-pmk],[data-pmtime],[data-pmstop],[data-pmmcq],[data-pmreset]');if(!t)return;e.preventDefault();const d=t.dataset;
+ if(d.pmtab!==undefined){S.pmTab=+d.pmtab;save();pmRefresh();scrollTo(0,0);return;}
+ if(d.pmk){const [key,v]=d.pmk.split('|');S.pm=S.pm||{};const val=+v;if(S.pm[key]===val)delete S.pm[key];else S.pm[key]=val;save();pmRefresh();return;}
+ if(d.pmtime){PM_END=Date.now()+(+d.pmtime)*60000;clearInterval(PM_TIMER);PM_TIMER=setInterval(()=>{if(!$('#pm-timer')){return;}pmTick();if(!PM_END)clearInterval(PM_TIMER);},1000);pmTick();toast('⏱️ Timer started – '+d.pmtime+' min');return;}
+ if(d.pmstop){PM_END=0;clearInterval(PM_TIMER);$('#pm-timer').innerHTML='';return;}
+ if(d.pmreset!==undefined){const n=PM_NAMES[+d.pmreset];Object.keys(S.pm||{}).forEach(k=>{if(k.indexOf(n+':')===0)delete S.pm[k];});save();pmRefresh();return;}
+ if(d.pmmcq!==undefined){const secs=new Set(predRows().filter(r=>r.tier<=2).map(r=>r.sec));const pool=QB.filter(q=>secs.has(qSecOf(q))).sort((a,b)=>a.id<b.id?-1:1);
+  const ids=pool.filter((q,i)=>i%PM_N===+d.pmmcq).sort(()=>Math.random()-.5).slice(0,20).map(q=>q.id);go('quiz',{start:{mode:'exam',ids,scope:'📝 Predicted Mock '+PM_NAMES[+d.pmmcq]+' · MCQs'}});}});
 
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
@@ -3579,7 +3652,7 @@ function ring(p,col,label){const r=34,C=2*Math.PI*r,v=p==null?0:p;return '<div c
 function bar(label,p,extra){return '<div class="bar-row"><span class="lab" title="'+esc(strip(label))+'">'+label+'</span><div class="track"><i style="width:'+(p||0)+'%;background:'+lvCol(p)+'"></i><span class="th"></span></div><b>'+(p==null?'–':p+'%')+(extra||'')+'</b></div>';}
 
 /* ================= NAV ================= */
-const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'},{v:'prio',i:'⭐',t:'Exam Priority Plan'},{v:'pred',i:'🔮',t:'Exam Predictor'}]},
+const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'},{v:'prio',i:'⭐',t:'Exam Priority Plan'},{v:'pred',i:'🔮',t:'Exam Predictor'},{v:'pmock',i:'📝',t:'Predicted Mock Papers'}]},
 {id:'lec',t:'Lectures',items:LECS.map(m=>({v:m.id,i:m.icon,t:'L'+m.num+' · '+m.short,mod:m}))},
 {id:'pr',t:'Practice',items:[{v:'quiz',i:'📝',t:'MCQ Bank / Exam Sim'},{v:'mist',i:'📕',t:'Mistake Book'},{v:'weak',i:'📊',t:'Weakness Analyzer'},{v:'pp',i:'🗂️',t:'Past Papers'},{v:'notes',i:'🔖',t:'Bookmarks & Highlights'}]}];
 function renderNav(){const cur=S.lastView;$('#nav').innerHTML=GROUPS.map(g=>{const col=S.collapsed[g.id];return '<button class="nav-gh" data-g="'+g.id+'"><span>'+g.t+'</span><span class="chev'+(col?' rot':'')+'">▾</span></button><div class="nav-gb'+(col?' hide':'')+'">'+g.items.map(it=>{const m=it.mod||(it.v==='hub'?modById('hub'):null);const p=m?modPct(m):null;return '<button class="nav-item'+(cur===it.v?' nav-active':'')+'" data-v="'+it.v+'" title="'+esc(it.t)+'"><span class="nv-i">'+it.i+'</span><span class="nv-t">'+it.t+'</span>'+(it.mod?prioChip(it.mod).replace('pr-chip','pr-chip pr-nav'):'')+(m?'<span class="nv-b'+(p===100?' full':'')+'">'+p+'%</span>':'')+'</button>';}).join('')+'</div>';}).join('');
@@ -3597,6 +3670,7 @@ else if(v==='weak'){main.innerHTML=viewWeak();crumb='Weakness Analyzer';}
 else if(v==='mist'){main.innerHTML=viewMist();crumb='📕 Mistake Book';}
 else if(v==='prio'){main.innerHTML=viewPrio();crumb='⭐ Exam Priority Plan';}
 else if(v==='pred'){main.innerHTML=viewPred();crumb='🔮 Exam Predictor';}
+else if(v==='pmock'){main.innerHTML=viewPMock();crumb='📝 Predicted Mock Papers';}
 else if(v==='notes'){main.innerHTML=viewNotes();crumb='Bookmarks & Highlights';}
 else if(v==='pp'){main.innerHTML=viewPP(opt);crumb='Past Paper Practice';}
 else{const m=modById(v);if(!m){S.lastView='dash';return render();}main.innerHTML=viewModule(m);crumb=(m.num?'Lecture '+m.num+' · ':'')+m.short;}
