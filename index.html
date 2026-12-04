@@ -332,6 +332,9 @@ details.mastery.msec .m-ic{font-size:1.25rem}
 .pr-btns{display:flex;flex-direction:row;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}.pr-btns>*{width:auto!important}
 .pr-banner{margin:-.2rem 0 .7rem;font-size:.9em}
 .anim figcaption{color:var(--ink);font-weight:600}.anim svg.dgm{outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.pd-item{padding:.7rem 0;border-top:1px solid var(--border)}.pd-h{display:flex;gap:.6rem;align-items:flex-start}.pd-t{font-weight:800;color:var(--ink);text-decoration:none}
+.pd-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}.pd-tier{font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:99px}
+.pd-1{background:rgba(239,68,68,.14);color:#dc2626}.pd-2{background:rgba(249,115,22,.14);color:#c2410c}.pd-3{background:rgba(234,179,8,.16);color:#a16207}
 /* ===== mobile / tablet / PWA ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden;overflow-x:clip}
@@ -3500,6 +3503,33 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-prtick],[d
  if(t.dataset.prv){go(t.dataset.prv);return;}
  if(t.dataset.v2){go(t.dataset.v2);}});
 
+/* ================= EXAM PREDICTOR – ranks every examined topic by frequency + recency ================= */
+const PRED_W={'25/26':5,'24/25':4.5,'22/23':4,'21/22':3.5,'20/21':3,'2015':1.5,'2014':1.5};
+const PRED_RECENT=['25/26','24/25'];
+function predRows(){return Object.entries(PP_TAGS).map(([sec,t])=>{const i=secInfo(sec);if(!i)return null;const ys=t.y.slice().sort((a,b)=>(PRED_W[b]||0)-(PRED_W[a]||0));
+ const score=ys.reduce((a,y)=>a+(PRED_W[y]||1),0)+(t.hot?2:0);const recent=ys.some(y=>PRED_RECENT.includes(y));const n=ys.length;
+ let tier=score>=14||n>=4||(recent&&t.hot)?1:(score>=8||recent)?2:3;const due=false;
+ const mcq=QB.filter(q=>qSecOf(q)===sec).length;return {sec,i,t,ys,score,n,recent,tier,due,mcq};}).filter(Boolean).sort((a,b)=>a.tier-b.tier||b.score-a.score);}
+function predItem(r,k){const m=r.i.m;const tl=['','🔴 Very likely','🟠 Likely','🟡 Possible'][r.tier];
+ return '<div class="pd-item"><div class="pd-h"><b class="pr-n">'+k+'</b><div style="flex:1;min-width:0"><a href="#" data-go="'+m.id+'" data-sec="'+r.sec+'" class="pd-t">'+(m.num?m.icon+' L'+m.num+' · ':'🧭 ')+strip(r.i.s.t)+'</a>'+
+  '<div class="pd-tags"><span class="pd-tier pd-'+r.tier+'">'+tl+'</span>'+(r.t.hot?'<span class="hot-badge">🔥 Frequently tested</span>':'')+(r.due?'<span class="chip">⏳ due for a comeback</span>':'')+r.ys.map(y=>'<span class="pp-badge">'+y+'</span>').join('')+'</div>'+
+  '<div class="sm-t" style="margin-top:.35rem">📝 <b>Asked as:</b> '+(r.t.q||'')+'</div>'+
+  '<div class="pr-btns"><a href="#" class="btn-primary sm" data-go="'+m.id+'" data-sec="'+r.sec+'">📖 Read it</a>'+(r.t.go?'<button class="btn-soft sm" data-pdpp="'+r.t.go+'">🗂️ Past-paper question</button>':'')+(r.mcq?'<button class="btn-soft sm" data-pdq="'+r.sec+'">📝 '+r.mcq+' MCQs</button>':'')+'</div></div></div></div>';}
+function viewPred(){const R=predRows();const t1=R.filter(r=>r.tier===1),t2=R.filter(r=>r.tier===2),t3=R.filter(r=>r.tier===3);let k=0;
+ let h='<div class="page-h">🔮 Exam Predictor</div><p class="muted">Every topic that has appeared in the past papers (2014 → 2025/26), ranked by <b>how often</b> it was asked and <b>how recently</b> (newer papers count more; 🔥 topics get a bonus). ⚠️ It shows patterns, not a leak – anything in the notes can still come up.</p>';
+ h+='<div class="card"><h2 class="h2">🎯 What the recent papers look like</h2><ul class="sm-t" style="margin:.3rem 0 0;padding-left:1.1rem">'+
+  '<li>🧮 <b>A shielding calculation almost every year</b> → B = Pd²/WUT with P, W, U, T definitions (L11 – asked in all 7 papers)</li>'+
+  '<li>⚖️ <b>The 3 principles / ALARA</b> → define them, then apply them to a scenario (CT, paediatric PET/CT); why patients have no dose limit</li>'+
+  '<li>📖 <b>1–2 mark definitions</b> → goal of RP, irradiating apparatus (&gt; 5 µSv/h at 5 cm), radioactive substance (&gt; 75 Bq/g), LD50/30, KERMA, exposure, effective dose, CTDIvol/DLP, DRL, dose constraint</li>'+
+  '<li>✍️ <b>4–6 mark explain/compare</b> → deterministic vs stochastic, skin-injury stages, detector mechanisms, fluoroscopy dose reduction, hot-lab design, I-131 restrictions</li></ul></div>';
+ h+='<div class="card" style="margin-top:1rem"><h2 class="h2">🔴 Very likely ('+t1.length+')</h2><p class="sm-t muted">Asked in 4+ papers, or 🔥 and in the last two papers → know these cold.</p>'+t1.map(r=>predItem(r,++k)).join('')+'</div>';
+ h+='<div class="card" style="margin-top:1rem"><h2 class="h2">🟠 Likely ('+t2.length+')</h2><p class="sm-t muted">Asked in 2–3 papers, or in one of the last two papers → revise the key points.</p>'+t2.map(r=>predItem(r,++k)).join('')+'</div>';
+ h+='<details class="card" style="margin-top:1rem"><summary class="h2" style="cursor:pointer">🟡 Possible ('+t3.length+') – tap to show</summary><p class="sm-t muted">Asked once or only in older papers → skim if time allows.</p>'+t3.map(r=>predItem(r,++k)).join('')+'</details>';
+ return h;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pdpp],[data-pdq]');if(!t)return;e.preventDefault();
+ if(t.dataset.pdpp){const q=ppById(t.dataset.pdpp);if(q){S.ppTab=q.paper.id;go('pp',{focus:q.id});}return;}
+ if(t.dataset.pdq){const ids=QB.filter(q=>qSecOf(q)===t.dataset.pdq).map(q=>q.id);go('quiz',{start:{mode:'practice',ids,scope:'🔮 Predicted topic · '+strip(secInfo(t.dataset.pdq).s.t)}});}});
+
 /* ================= STATE ================= */
 const KEY='rp_revision_hti37103_v1';
 const freshState=()=>({v:1,theme:null,ef:false,done:{},bm:{},hl:[],q:{},hist:[],sideMin:false,collapsed:{},lastView:'dash',ppMode:false,pp:{},ppAns:{},ppTab:'ov'});
@@ -3549,7 +3579,7 @@ function ring(p,col,label){const r=34,C=2*Math.PI*r,v=p==null?0:p;return '<div c
 function bar(label,p,extra){return '<div class="bar-row"><span class="lab" title="'+esc(strip(label))+'">'+label+'</span><div class="track"><i style="width:'+(p||0)+'%;background:'+lvCol(p)+'"></i><span class="th"></span></div><b>'+(p==null?'–':p+'%')+(extra||'')+'</b></div>';}
 
 /* ================= NAV ================= */
-const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'},{v:'prio',i:'⭐',t:'Exam Priority Plan'}]},
+const GROUPS=[{id:'ov',t:'Overview',items:[{v:'dash',i:'🏠',t:'Dashboard'},{v:'hub',i:'🧭',t:'Key Numbers Hub'},{v:'prio',i:'⭐',t:'Exam Priority Plan'},{v:'pred',i:'🔮',t:'Exam Predictor'}]},
 {id:'lec',t:'Lectures',items:LECS.map(m=>({v:m.id,i:m.icon,t:'L'+m.num+' · '+m.short,mod:m}))},
 {id:'pr',t:'Practice',items:[{v:'quiz',i:'📝',t:'MCQ Bank / Exam Sim'},{v:'mist',i:'📕',t:'Mistake Book'},{v:'weak',i:'📊',t:'Weakness Analyzer'},{v:'pp',i:'🗂️',t:'Past Papers'},{v:'notes',i:'🔖',t:'Bookmarks & Highlights'}]}];
 function renderNav(){const cur=S.lastView;$('#nav').innerHTML=GROUPS.map(g=>{const col=S.collapsed[g.id];return '<button class="nav-gh" data-g="'+g.id+'"><span>'+g.t+'</span><span class="chev'+(col?' rot':'')+'">▾</span></button><div class="nav-gb'+(col?' hide':'')+'">'+g.items.map(it=>{const m=it.mod||(it.v==='hub'?modById('hub'):null);const p=m?modPct(m):null;return '<button class="nav-item'+(cur===it.v?' nav-active':'')+'" data-v="'+it.v+'" title="'+esc(it.t)+'"><span class="nv-i">'+it.i+'</span><span class="nv-t">'+it.t+'</span>'+(it.mod?prioChip(it.mod).replace('pr-chip','pr-chip pr-nav'):'')+(m?'<span class="nv-b'+(p===100?' full':'')+'">'+p+'%</span>':'')+'</button>';}).join('')+'</div>';}).join('');
@@ -3566,6 +3596,7 @@ else if(v==='quiz'){main.innerHTML='';crumb='MCQ Bank / Exam Simulator';viewQuiz
 else if(v==='weak'){main.innerHTML=viewWeak();crumb='Weakness Analyzer';}
 else if(v==='mist'){main.innerHTML=viewMist();crumb='📕 Mistake Book';}
 else if(v==='prio'){main.innerHTML=viewPrio();crumb='⭐ Exam Priority Plan';}
+else if(v==='pred'){main.innerHTML=viewPred();crumb='🔮 Exam Predictor';}
 else if(v==='notes'){main.innerHTML=viewNotes();crumb='Bookmarks & Highlights';}
 else if(v==='pp'){main.innerHTML=viewPP(opt);crumb='Past Paper Practice';}
 else{const m=modById(v);if(!m){S.lastView='dash';return render();}main.innerHTML=viewModule(m);crumb=(m.num?'Lecture '+m.num+' · ':'')+m.short;}
@@ -3581,7 +3612,7 @@ function goSec(mod,sec,term){if(S.lastView===mod){afterRender({sec,term});return
 /* ================= DASHBOARD ================= */
 function viewDashboard(){const qs=qStats(),read=overallRead();const weakN=weakTopics().length;
 const nextMod=LECS.find(m=>modPct(m)<100)||LECS[0];
-let h='<div class="hero"><h1>☢️ HTI37103 Radiation Protection – Revision Studio</h1><p>11 lectures → one connected study space. Notes are synthesised across lectures (limits, HVL, thresholds and ALARA live once in the 🧭 Key Numbers Hub), each lecture has deep-dive simulators, and '+QB.length+' exam-style MCQs feed a weakness tracker.</p><div class="row"><button class="btn-amber" data-act="cont">▶ Continue: L'+nextMod.num+' '+nextMod.short+'</button><button class="btn-soft" data-act="exam">⏱️ Mock exam (30 Q)</button><button class="btn-soft" data-act="drill">🎯 Drill my weaknesses'+(weakN?' ('+weakN+')':'')+'</button><button class="btn-amber" data-v2="prio">⭐ Exam priority plan</button><button class="btn-soft" data-act="mist">📕 Mistake Book'+(mkOpenCount()?' ('+mkOpenCount()+')':'')+'</button></div></div>';
+let h='<div class="hero"><h1>☢️ HTI37103 Radiation Protection – Revision Studio</h1><p>11 lectures → one connected study space. Notes are synthesised across lectures (limits, HVL, thresholds and ALARA live once in the 🧭 Key Numbers Hub), each lecture has deep-dive simulators, and '+QB.length+' exam-style MCQs feed a weakness tracker.</p><div class="row"><button class="btn-amber" data-act="cont">▶ Continue: L'+nextMod.num+' '+nextMod.short+'</button><button class="btn-soft" data-act="exam">⏱️ Mock exam (30 Q)</button><button class="btn-soft" data-act="drill">🎯 Drill my weaknesses'+(weakN?' ('+weakN+')':'')+'</button><button class="btn-amber" data-v2="prio">⭐ Exam priority plan</button><button class="btn-amber" data-v2="pred">🔮 Exam predictor</button><button class="btn-soft" data-act="mist">📕 Mistake Book'+(mkOpenCount()?' ('+mkOpenCount()+')':'')+'</button></div></div>';
 h+='<div class="grid3"><div class="card stat-card">'+ring(read,'#6366f1')+'<div><b>Notes read</b><div class="muted sm-t">'+MODULES.flatMap(m=>m.secs).filter(s=>S.done[s.id]).length+' of '+MODULES.flatMap(m=>m.secs).length+' sections ticked ✓</div></div></div>'+
 '<div class="card stat-card">'+ring(qs.pct,lvCol(qs.pct))+'<div><b>MCQ accuracy</b><div class="muted sm-t">'+qs.c+' correct of '+qs.n+' attempts</div></div></div>'+
 '<div class="card stat-card">'+ring(Math.round(qs.seen/QB.length*100),'#a855f7',qs.seen)+'<div><b>Questions seen</b><div class="muted sm-t">out of '+QB.length+' in the bank · '+weakN+' weak topic'+(weakN===1?'':'s')+' &lt; 70%</div></div></div></div>';
