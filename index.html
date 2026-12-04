@@ -2928,12 +2928,12 @@ addFig('l5-scint','start',fSvg(480,205,
 
 /* L5 – pulse height spectrum */
 let spec='M40 180 L60 150 C90 140 120 138 150 128 C165 122 170 110 178 104 C186 112 196 130 220 140 C260 150 300 148 330 150 C345 151 352 120 356 70 C360 38 368 22 374 22 C380 22 388 38 392 70 C396 120 404 166 420 178 L460 180';
-addFig('l5-phs','start',fSvg(480,225,
+addFig('l5-phs','start',fSvg(480,244,
  fA(40,180,470,180)+fA(40,180,40,10)+fT(22,96,'counts',{fs:12}).replace('<text','<text transform="rotate(-90 22 96)"')+fT(452,200,'energy →',{fs:12})+
- fP(spec,FC.i,{w:2.4,f:FC.i,op:.12})+fL(358,46,390,46,FC.r,{w:2.4})+fT(398,50,'← FWHM',{fs:12,b:1,c:FC.r,a:'start'})+fL(374,22,374,180,FC.k,{d:1})+fT(374,198,'662 keV',{fs:12,b:1})+
+ fP(spec,FC.i,{w:2.4,f:FC.i,op:.12})+fL(305,22,368,22,FC.k,{d:1})+fT(300,26,'max',{fs:11,a:'end',c:FC.k})+fL(305,101,351,101,FC.k,{d:1})+fT(300,105,'½ max',{fs:11,a:'end',c:FC.k})+fL(353,101,395,101,FC.r,{w:2.6})+fT(401,105,'← FWHM',{fs:12,b:1,c:FC.r,a:'start'})+fL(374,22,374,180,FC.k,{d:1})+fT(374,198,'662 keV',{fs:12,b:1})+
  fT(374,14,'photopeak',{fs:11.5})+fT(178,96,'backscatter',{fs:11.5})+fT(245,170,'Compton continuum',{fs:11.5})+
- fT(240,218,'FWHM % = width at half height ÷ peak energy × 100 → smaller = sharper',{fs:11.5,it:1}),'Cs-137 pulse height spectrum'),
- 'Cs-137 spectrum: the photopeak (all energy absorbed) sits at 662 keV; its width at half-height (FWHM) measures energy resolution.');
+ fT(240,218,'FWHM = peak width at HALF of the peak’s maximum height',{fs:11.5,it:1})+fT(240,236,'FWHM % = width ÷ peak energy × 100 → smaller = sharper',{fs:11.5,it:1}),'Cs-137 pulse height spectrum'),
+ 'Cs-137 spectrum: the photopeak (all energy absorbed) sits at 662 keV; its width measured halfway up the peak (Full Width at Half Maximum, FWHM) measures energy resolution – a narrow peak means energies are measured precisely.');
 
 /* L5 – IC vs GM pulses */
 const trace=(x,ys)=>{let d='M'+x+' 120';ys.forEach((h,i)=>{const xx=x+18+i*38;d+=' L'+xx+' 120 L'+(xx+3)+' '+(120-h)+' L'+(xx+12)+' 120';});return d+' L'+(x+200)+' 120';};
